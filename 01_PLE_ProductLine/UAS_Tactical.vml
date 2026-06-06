@@ -1,0 +1,50 @@
+use featureset UAVFMSFeatures
+
+hdef variantset UAS_Tactical
+  name "Tactical UAS Variant (Automatic, DAL-B)"
+  description """
+    Tactical UAS FMS: GNSS/INS navigation, automatic flight with operator supervision, DAL-B.
+    C2 plus SATCOM beyond-line-of-sight. Detect-and-avoid enabled. EO/IR payload interface.
+    """
+  owner "Product Engineering"
+  tags "tactical-uas", "automatic", "dal-b", "satcom", "daa"
+
+  extends ref feature CoreFunctions mandatory selected
+    extends ref feature FlightManagement mandatory selected
+    extends ref feature Guidance mandatory selected
+    extends ref feature Navigation mandatory selected
+      extends ref feature NavSource mandatory selected
+        extends ref feature GNSSINSNav alternative selected
+        extends ref feature VisualInertialNav alternative
+    extends ref feature Datalink mandatory selected
+    extends ref feature Autonomy mandatory selected
+      extends ref feature AutonomyLevel mandatory selected
+        extends ref feature RemotePiloted alternative
+        extends ref feature Automatic alternative selected
+        extends ref feature Autonomous alternative
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature Geofencing mandatory selected
+      extends ref feature LostLinkManagement mandatory selected
+      extends ref feature FlightTermination mandatory selected
+      extends ref feature DetectAndAvoid optional selected
+      extends ref feature HealthMonitor mandatory selected
+
+  extends ref feature PlatformVariants mandatory selected
+    extends ref feature PlatformClass mandatory selected
+      extends ref feature SmallUAS alternative
+      extends ref feature TacticalUAS alternative selected
+      extends ref feature MALE_UAS alternative
+
+  extends ref feature DesignAssurance mandatory selected
+    extends ref feature DALevel mandatory selected
+      extends ref feature DAL_B alternative selected
+      extends ref feature DAL_C alternative
+
+  extends ref feature CommLinks mandatory selected
+    extends ref feature CommandControlLink mandatory selected
+    extends ref feature SATCOMLink optional selected
+    extends ref feature ADSB optional
+
+  extends ref feature Payload optional selected
+    extends ref feature EOIRPayload optional selected
+    extends ref feature MappingPayload optional

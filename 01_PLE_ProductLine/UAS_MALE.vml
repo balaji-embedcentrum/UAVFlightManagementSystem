@@ -1,0 +1,51 @@
+use featureset UAVFMSFeatures
+
+hdef variantset UAS_MALE
+  name "MALE UAS Variant (Autonomous, DAL-B, Airspace-Integrated)"
+  description """
+    Medium-altitude long-endurance UAS FMS with the fullest configuration: GNSS/INS
+    navigation, autonomous mission execution, DAL-B. C2, SATCOM, and ADS-B. Detect-and-avoid
+    enabled. EO/IR and mapping payload interfaces. This variant generates the configuration set.
+    """
+  owner "Product Engineering"
+  tags "male-uas", "autonomous", "dal-b", "satcom", "adsb", "daa", "airspace-integration"
+
+  extends ref feature CoreFunctions mandatory selected
+    extends ref feature FlightManagement mandatory selected
+    extends ref feature Guidance mandatory selected
+    extends ref feature Navigation mandatory selected
+      extends ref feature NavSource mandatory selected
+        extends ref feature GNSSINSNav alternative selected
+        extends ref feature VisualInertialNav alternative
+    extends ref feature Datalink mandatory selected
+    extends ref feature Autonomy mandatory selected
+      extends ref feature AutonomyLevel mandatory selected
+        extends ref feature RemotePiloted alternative
+        extends ref feature Automatic alternative
+        extends ref feature Autonomous alternative selected
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature Geofencing mandatory selected
+      extends ref feature LostLinkManagement mandatory selected
+      extends ref feature FlightTermination mandatory selected
+      extends ref feature DetectAndAvoid optional selected
+      extends ref feature HealthMonitor mandatory selected
+
+  extends ref feature PlatformVariants mandatory selected
+    extends ref feature PlatformClass mandatory selected
+      extends ref feature SmallUAS alternative
+      extends ref feature TacticalUAS alternative
+      extends ref feature MALE_UAS alternative selected
+
+  extends ref feature DesignAssurance mandatory selected
+    extends ref feature DALevel mandatory selected
+      extends ref feature DAL_B alternative selected
+      extends ref feature DAL_C alternative
+
+  extends ref feature CommLinks mandatory selected
+    extends ref feature CommandControlLink mandatory selected
+    extends ref feature SATCOMLink optional selected
+    extends ref feature ADSB optional selected
+
+  extends ref feature Payload optional selected
+    extends ref feature EOIRPayload optional selected
+    extends ref feature MappingPayload optional selected

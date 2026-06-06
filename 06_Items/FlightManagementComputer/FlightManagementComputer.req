@@ -1,0 +1,80 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block FlightManagementComputer
+
+hdef requirementset FlightManagementComputerRequirements
+  name "Flight Management Computer Requirements"
+  description """
+    Item-level requirements for the flight management computer, refining the UAV FMS system
+    requirements and allocated to the FMC. Further refined by DO-178C software and DO-254
+    hardware requirements.
+    """
+  owner "FMC Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "FMC", "item-requirements", "DAL-B"
+
+  def requirement FMC_REQ_001
+    name "Flight Plan Execution"
+    description "The FMC SHALL execute the active flight plan, sequencing waypoints and mission items."
+    rationale "Refines the system waypoint-navigation requirement."
+    verificationcriteria "HIL/flight test of waypoint sequencing."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_001
+    implements ref function FlightPlanManagement
+    allocatedto ref block FlightManagementComputer
+
+  def requirement FMC_REQ_002
+    name "Guidance and Autopilot"
+    description "The FMC SHALL compute guidance and run the autopilot inner loops within envelope and rate limits."
+    rationale "Refines the autopilot-stability requirement."
+    verificationcriteria "Stability and envelope-limit tests."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_009
+    implements ref function GuidanceLaw
+    allocatedto ref block FlightManagementComputer
+
+  def requirement FMC_REQ_003
+    name "Fly-Away Inhibition"
+    description "The FMC SHALL monitor guidance/mode behavior and inhibit fly-away conditions, reverting to a safe mode."
+    rationale "Refines the fly-away-prevention requirement."
+    verificationcriteria "Fault injection confirms detection and safe reversion."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    implements ref function ModeManagement
+    allocatedto ref block FlightManagementComputer
+
+  def requirement FMC_REQ_004
+    name "Flight Mode Management"
+    description "The FMC SHALL manage flight modes and transitions (auto, RTL, loiter, land)."
+    rationale "Refines mission-execution and contingency requirements."
+    verificationcriteria "Mode-transition coverage testing."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function ModeManagement
+    allocatedto ref block FlightManagementComputer
+
+  def requirement FMC_REQ_005
+    name "Health Monitoring and BIT"
+    description "The FMC SHALL perform built-in test and aggregate vehicle health."
+    rationale "Refines the health-monitoring requirement."
+    verificationcriteria "BIT coverage analysis and health-reporting test."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_012
+    implements ref function HealthMonitoring
+    allocatedto ref block FlightManagementComputer

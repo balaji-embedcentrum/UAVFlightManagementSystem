@@ -1,0 +1,110 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block ContingencyManagement
+
+hdef requirementset ContingencyManagementRequirements
+  name "Contingency Management Item Requirements"
+  description """
+    Item-level requirements for the contingency management item, refining the UAV FMS
+    system safety requirements allocated to this item. Further refined by DO-178C software
+    and DO-254 hardware requirements. Covers polygon/altitude geofencing, lost-link
+    contingency, and independent flight termination with arming and authentication.
+    """
+  owner "Safety System Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "contingency", "geofence", "FTS", "item-requirements", "DAL-B"
+
+  def requirement CM_REQ_001
+    name "Polygon and Altitude Geofence Monitoring"
+    description """
+      The contingency management item SHALL evaluate the vehicle's predicted position against
+      a configurable containment polygon (up to 16 vertices, geodetic) and a maximum altitude
+      limit at a minimum rate of 5 Hz, asserting GeofenceStatus and initiating breach-prevention
+      before the boundary is penetrated.
+    """
+    rationale "Refines the system geofence-containment requirement with polygon geometry and timing."
+    verificationcriteria "HIL breach-injection on each polygon edge and altitude ceiling confirms containment is maintained."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    implements ref function GeofenceMonitoring
+    allocatedto ref block ContingencyManagement
+
+  def requirement CM_REQ_002
+    name "Lost-Link Contingency Execution"
+    description """
+      On loss of the C2 link for longer than the configured timeout (default 5 s), the item
+      SHALL autonomously execute the pre-planned contingency action: Return-to-Launch (RTL),
+      loiter at current position and altitude, or immediate land. The contingency action SHALL
+      be configurable prior to flight and SHALL be stored in non-volatile memory.
+    """
+    rationale "Refines the system lost-link contingency requirement with action selection and storage."
+    verificationcriteria "Link-loss injection confirms each contingency action executes within the timeout; NVM retention verified by power-cycle test."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function ContingencyHandling
+    allocatedto ref block ContingencyManagement
+
+  def requirement CM_REQ_003
+    name "Independent Flight Termination"
+    description """
+      The item SHALL provide a flight termination function implemented in hardware (CM_TerminationUnit)
+      that is electrically and functionally independent of the contingency software path. The FTS
+      SHALL be activatable by a cryptographically authenticated termination command on a dedicated
+      serial bus, or autonomously on detection of an uncontainable geofence breach after exhausting
+      the contingency hierarchy.
+    """
+    rationale "Refines the system independent-flight-termination requirement; hardware independence is the key architectural property."
+    verificationcriteria "Termination test confirms hardware activation independent of software state; independence verified by FMEA and bench fault injection."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function FlightTerminationControl
+    allocatedto ref block ContingencyManagement
+
+  def requirement CM_REQ_004
+    name "FTS Arming and Command Authentication"
+    description """
+      The flight termination unit SHALL require a two-step explicit arming sequence before any
+      termination command is accepted. Termination commands SHALL be authenticated using a
+      HMAC-SHA256 challenge-response with a pre-shared mission key. An unauthenticated or
+      replayed command SHALL be rejected and shall not cause termination.
+    """
+    rationale "Refines the system inadvertent-termination-prevention requirement; arming and authentication are the primary barriers against false activation."
+    verificationcriteria "Fault/false-command injection test confirms rejection of unauthenticated and replayed commands; arming-step omission test confirms termination does not execute."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_006
+    implements ref function FlightTerminationControl
+    allocatedto ref block ContingencyManagement
+
+  def requirement CM_REQ_005
+    name "Contingency Priority and Response Timing"
+    description """
+      The item SHALL implement a deterministic contingency hierarchy: (1) geofence breach-prevention
+      maneuver, (2) lost-link RTL/loiter/land, (3) forced flight termination. The transition from
+      geofence breach detection to corrective maneuver command SHALL occur within 200 ms; the
+      transition from lost-link detection to contingency mode activation SHALL occur within the
+      configured timeout plus 500 ms processing margin.
+    """
+    rationale "Refines timing from both the geofence and lost-link system requirements."
+    verificationcriteria "Timed HIL tests for geofence response and lost-link activation confirm the timing bounds."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_004
+    refinedfrom ref requirement SYS_REQ_005
+    implements ref function ContingencyHandling
+    implements ref function GeofenceMonitoring
+    allocatedto ref block ContingencyManagement

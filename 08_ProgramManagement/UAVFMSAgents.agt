@@ -1,0 +1,46 @@
+hdef agentset UAVFMSAgents
+  name "UAV FMS — AI Engineering Organization"
+  description "ARP4754A / DO-178C / DO-254 AI engineering roles for the UAV FMS DAL-B MBSE digital twin. Kept lean."
+  owner "Chief Engineer"
+
+  def agent ChiefEngineer
+    name "Chief Engineer"
+    description """Owns the ARP4754A development assurance process, operator/system requirements, and the technical baseline."""
+    role "Chief Engineer (ARP4754A)"
+    specialization "UAV FMS development assurance"
+    expertise "ARP4754A", "requirements", "system integration", "certification liaison"
+
+  def agent SafetyEngineer
+    name "Safety Engineer"
+    description """Owns the ARP4761 safety assessment (FHA/PSSA/SSA, FMEA, FTA) and DAL allocation, and the UAS containment/contingency safety concept."""
+    role "Safety Engineer (ARP4761)"
+    specialization "UAV FMS safety assessment"
+    expertise "FHA", "FTA", "containment", "flight termination"
+
+  def agent GNCEngineer
+    name "GNC Engineer"
+    description """Owns guidance, navigation, and control: flight-plan, guidance laws, autopilot, and the navigation filter."""
+    role "GNC Engineer"
+    specialization "UAV guidance, navigation, control"
+    expertise "EKF GNSS/INS", "guidance laws", "autopilot", "mode logic"
+
+  def agent SoftwareEngineer
+    name "Software Engineer"
+    description """Owns the DO-178C software life cycle for the FMC, navigation, datalink, and contingency software."""
+    role "Software Engineer (DO-178C)"
+    specialization "UAV FMS software"
+    expertise "DO-178C", "ARINC 653 partitioning", "MC/DC coverage"
+
+  def agent HardwareEngineer
+    name "Hardware Engineer"
+    description """Owns the DO-254 hardware life cycle for the processor board, sensors, datalink radio, power, and termination unit."""
+    role "Hardware Engineer (DO-254)"
+    specialization "UAV FMS avionics hardware"
+    expertise "DO-254", "avionics processors", "RF datalink", "sensors", "DO-160G"
+
+  def agent VerificationEngineer
+    name "Verification Engineer"
+    description """Owns verification and validation: HIL/SIL/flight-test design and the certification test evidence."""
+    role "Verification Engineer (DO-178C/ARP4754A)"
+    specialization "UAV FMS verification and validation"
+    expertise "HIL", "SIL", "flight test", "fault injection"

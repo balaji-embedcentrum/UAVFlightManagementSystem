@@ -1,0 +1,99 @@
+use block UAVFlightManagementSystem
+use block ACT_ServoInterface
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset ServoActuatorInterfaceInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use featureset UAVFMSFeatures
+
+hdef block ServoActuatorInterface
+  name """Servo Actuator Interface"""
+  description """
+    The servo actuator interface item is the avionics hardware layer that converts
+    autopilot actuator commands into conditioned output signals driving control-surface
+    servos and propulsion ESCs. It provides multi-channel PWM and serial servo outputs,
+    a dedicated ESC throttle interface, output-current and position feedback monitoring,
+    and a hardware fail-safe output path that drives all servos to a pre-programmed
+    safe deflection on loss of valid command. Developed to DO-254 DAL-B.
+  """
+  designrationale """
+    Separating the servo/ESC drive electronics from the FMC processor board ensures that
+    an electrical fault on the actuator side cannot propagate to the flight computer.
+    Dedicated output-monitoring circuitry detects runaway or stuck outputs within the
+    fault-tolerance window and asserts the fail-safe path independently of software, so
+    the safe-output function remains available even if the FMC is degraded. The serial
+    servo bus (e.g. SBUS/DSM) is isolated from the PWM path so a single-channel failure
+    does not affect the remaining channels.
+  """
+  owner """Actuation Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "servo", "ESC", "actuator", "PWM", "fail-safe", "DO-254", "DAL-B"
+  needs ref signal ActuatorCommand
+  provides ref signal VehicleHealth
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block ACT_ServoInterface
+  implements ref function ActuatorCommandOutput
+  enables ref feature Guidance
+  derivedfrom ref requirement SYS_REQ_009
+
+  def characteristic ServoUpdateRate
+    name """Servo Output Update Rate"""
+    description """Rate at which servo PWM / serial frames are refreshed on all channels"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """400.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """5.0"""
+    controlmethod """Logic-analyzer capture of PWM period on each output channel"""
+    measuringequipment """Logic analyzer / oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-ACT-001"""
+
+  def characteristic FailSafeActivationTime
+    name """Fail-Safe Output Activation Time"""
+    description """Maximum time from loss of valid actuator command to assertion of hardware fail-safe output"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """20.0"""
+    upperlimit """50.0"""
+    lowerlimit """5.0"""
+    tolerance """2.0"""
+    controlmethod """HIL fault injection: cut ActuatorCommand and measure servo response time"""
+    measuringequipment """HIL rig + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-ACT-002"""
+
+  def characteristic PositionFeedbackAccuracy
+    name """Servo Position Feedback Accuracy"""
+    description """Accuracy of the servo-position monitoring feedback relative to mechanical position"""
+    chartype significant
+    unit """deg"""
+    nominalvalue """0.5"""
+    upperlimit """2.0"""
+    lowerlimit """0.1"""
+    tolerance """0.1"""
+    controlmethod """Bench calibration against reference angle encoder"""
+    measuringequipment """Precision angle encoder + DMM"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production inspection"""
+    documentreference """UAVFMS-ACT-003"""
+
+  def characteristic BoardMTBF
+    name """Actuator Interface Board MTBF"""
+    description """Predicted mean time between failures of the servo actuator interface board"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """50000.0"""
+    upperlimit """100000.0"""
+    lowerlimit """20000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-ACT-004"""

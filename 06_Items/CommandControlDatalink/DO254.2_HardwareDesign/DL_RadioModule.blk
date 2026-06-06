@@ -1,0 +1,70 @@
+use block CommandControlDatalink
+use interfaceset CommandControlDatalinkInterfaces
+use configset UAVFMSFeatures_Config
+
+hdef block DL_RadioModule
+  name """Datalink Radio Module"""
+  description """
+    The radio-hardware element of the CommandControlDatalink item, developed to DO-254
+    DAL-B. Provides the LOS RF transceiver (frequency-agile, programmable power
+    10–30 dBm), a tamper-detect circuit with hardware key zeroize, and the SPI control/
+    status bus to the DL_ProtocolStack. Handles raw RF frame reception and transmission;
+    all cryptographic processing is performed in the DL_ProtocolStack software element.
+    Optional SATCOM modem module can be fitted to extend operational range beyond LOS
+    when the SATCOMLink feature is enabled.
+  """
+  owner """Datalink Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "radio", "LOS", "transceiver", "tamper-detect", "DO-254", "DAL-B"
+  needs ref signal DL_RadioCtrl
+  provides ref signal DL_RFFrameIn
+  provides ref signal DL_RFFrameOut
+  decomposedfrom ref block CommandControlDatalink
+
+  def characteristic RadioMTBF
+    name """Radio Module MTBF"""
+    description """Predicted mean time between failures of the radio module at rated temperature range"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """35000.0"""
+    upperlimit """80000.0"""
+    lowerlimit """30000.0"""
+    tolerance """2000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217 at +70 degC worst case"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-CDL-HW-001"""
+
+  def characteristic ReceiverSensitivity
+    name """Receiver Sensitivity"""
+    description """Minimum detectable signal at 100 kbps at BER 1e-3 at the antenna port"""
+    chartype critical
+    unit """dBm"""
+    nominalvalue """-108.0"""
+    upperlimit """-105.0"""
+    lowerlimit """-115.0"""
+    tolerance """1.0"""
+    controlmethod """RF bench test with calibrated signal generator and BER analyser"""
+    measuringequipment """Calibrated signal generator + BER test set"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CDL-HW-002"""
+
+  when ref config c_SATCOMLink
+    def characteristic SATCOMDataRate
+      name """SATCOM Fallback Data Rate"""
+      description """Minimum C2/telemetry data rate over the SATCOM modem link"""
+      chartype special
+      unit """kbps"""
+      nominalvalue """9.6"""
+      upperlimit """64.0"""
+      lowerlimit """2.4"""
+      tolerance """0.1"""
+      controlmethod """SATCOM modem loopback test with link margin per operator SATCOM service SLA"""
+      measuringequipment """SATCOM modem test console"""
+      samplingplan """Type test"""
+      inspectionfrequency """Design validation"""
+      documentreference """UAVFMS-CDL-HW-003"""

@@ -1,0 +1,123 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block CommandControlDatalink
+
+hdef requirementset CommandControlDatalinkRequirements
+  name "Command and Control Datalink Requirements"
+  description """
+    Item-level requirements for the command-and-control datalink, refining the UAV FMS system
+    requirements and allocated to the CommandControlDatalink item. Further refined by
+    DO-178C software requirements (DL_SoftwareReqs) and DO-254 hardware requirements
+    (DL_HardwareReqs).
+    """
+  owner "Datalink Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "datalink", "C2", "telemetry", "item-requirements", "DAL-B"
+
+  def requirement CDL_REQ_001
+    name "Encrypted and Authenticated C2 Uplink"
+    description """
+      The CommandControlDatalink SHALL receive C2 uplink frames from the ground control
+      station, authenticate each frame using an approved HMAC algorithm, decrypt the
+      payload using AES-256, and present the validated C2Command signal to the FMC
+      within 50 ms of frame reception.
+    """
+    rationale "Prevents injection of unauthorised commands; refines the datalink system requirement."
+    verificationcriteria """
+      Bench test: valid and tampered frames injected at rated rate; confirm tampered
+      frames are rejected and valid frames appear at C2Command output within 50 ms.
+    """
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function DatalinkManagement
+    allocatedto ref block CommandControlDatalink
+
+  def requirement CDL_REQ_002
+    name "Telemetry Downlink"
+    description """
+      The CommandControlDatalink SHALL encode vehicle health, navigation state, and flight
+      mode into an authenticated telemetry frame and transmit it to the ground control
+      station at a minimum rate of 4 Hz with end-to-end latency not exceeding 250 ms.
+    """
+    rationale "Provides situational awareness to the operator; refines the datalink system requirement."
+    verificationcriteria """
+      Bench test: confirm telemetry frames arrive at GCS at >= 4 Hz with measured
+      latency <= 250 ms across the operating temperature range.
+    """
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function DatalinkManagement
+    allocatedto ref block CommandControlDatalink
+
+  def requirement CDL_REQ_003
+    name "Link Quality Monitoring and Lost-Link Declaration"
+    description """
+      The CommandControlDatalink SHALL continuously monitor C2 uplink signal quality
+      (RSSI, frame error rate, and frame age). If no valid authenticated C2 frame is
+      received for a period equal to or greater than the LostLinkTimeout parameter,
+      the item SHALL assert the LinkStatus signal with a lost-link indication within
+      100 ms of timeout expiry.
+    """
+    rationale """
+      Timely lost-link declaration enables the contingency-management item to execute
+      the safe contingency within the system-level fault-tolerance budget. Refines the
+      datalink system requirement.
+    """
+    verificationcriteria """
+      HIL test: C2 link interrupted; verify LinkStatus asserts lost-link within
+      LostLinkTimeout + 100 ms. Vary timeout from minimum to maximum parameter range.
+    """
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function DatalinkManagement
+    allocatedto ref block CommandControlDatalink
+
+  def requirement CDL_REQ_004
+    name "Link Integrity Under Interference"
+    description """
+      The CommandControlDatalink SHALL maintain a C2 frame error rate below 1e-4 under
+      the electromagnetic interference environment defined in RTCA DO-160 Section 20
+      at the maximum rated operational range.
+    """
+    rationale "Ensures datalink robustness in the operational RF environment."
+    verificationcriteria """
+      DO-160 conducted and radiated susceptibility test; frame error rate measured over
+      a statistically significant sample at rated range.
+    """
+    reqtype nonfunctional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function DatalinkManagement
+    allocatedto ref block CommandControlDatalink
+
+  def requirement CDL_REQ_005
+    name "Crypto Key Management"
+    description """
+      The CommandControlDatalink SHALL support in-field symmetric key provisioning via
+      a hardware key-loading interface, store active keys in tamper-resistant non-volatile
+      memory, and zeroize keys on tamper-detect assertion within 10 ms.
+    """
+    rationale "Prevents key compromise in the event of physical capture of the vehicle."
+    verificationcriteria """
+      Key-load test, tamper injection with oscilloscope verification of zeroize timing
+      <= 10 ms, and confirm link is unusable after key zeroize.
+    """
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_010
+    implements ref function DatalinkManagement
+    allocatedto ref block CommandControlDatalink

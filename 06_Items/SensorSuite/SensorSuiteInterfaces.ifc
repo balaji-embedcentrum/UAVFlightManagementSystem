@@ -1,0 +1,79 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset SensorSuiteInterfaces
+  name "Sensor Suite Internal Interfaces"
+  description """
+    Interfaces internal to the sensor suite item: signals between the GNSS receiver,
+    IMU, magnetometer, and air-data sensor sub-blocks and the sensor suite signal
+    conditioning / output stage. Covers RF antenna feeds, raw inertial bus, pitot/static
+    pneumatic ports, and conditioned digital outputs.
+    """
+  owner "Sensors Team"
+  tags "sensors", "internal-interfaces", "GNSS", "IMU", "air-data"
+  safetylevel SIL-3
+  allocatedto ref block SensorSuite
+
+  def datatype GNSSRawData
+    name "GNSS Raw Measurement Data"
+    description "Raw GNSS pseudo-range, carrier-phase, and Doppler measurements from the RF front-end"
+    level subsystem
+
+  def datatype IMURawData
+    name "IMU Raw Sensor Data"
+    description "Raw 3-axis accelerometer and gyroscope counts from the MEMS sensing elements"
+    level subsystem
+
+  def datatype MagRawData
+    name "Magnetometer Raw Data"
+    description "Raw 3-axis magnetic flux density counts from the magnetometer sensing element"
+    level subsystem
+
+  def datatype AirDataRawData
+    name "Air Data Raw Transducer Data"
+    description "Raw differential and absolute pressure counts from the pitot and static port transducers"
+    level subsystem
+
+  def datatype AirDataComputedData
+    name "Air Data Computed Output"
+    description "Computed indicated airspeed, barometric altitude, and vertical speed"
+    level subsystem
+
+  def signal GNSSAntennaFeed
+    name "GNSS Antenna RF Feed"
+    description "50-ohm RF signal from the external GNSS patch antenna to the receiver front-end (L1/L2/L5 multi-constellation)"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype GNSSRawData
+    safetylevel SIL-3
+
+  def signal IMURawBus
+    name "IMU Raw SPI/I2C Bus"
+    description "High-speed synchronous serial bus carrying raw IMU sample data from the MEMS die to the signal conditioning FPGA/MCU"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype IMURawData
+    safetylevel SIL-3
+
+  def signal MagRawBus
+    name "Magnetometer Raw Bus"
+    description "I2C bus carrying raw magnetometer flux-density data to the sensor conditioning stage"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype MagRawData
+    safetylevel SIL-2
+
+  def signal PitotStaticPneumatic
+    name "Pitot/Static Pneumatic Port Signal"
+    description "Pneumatic differential-pressure (pitot) and absolute-pressure (static) port inputs to the air-data transducers"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype AirDataRawData
+    safetylevel SIL-3
+
+  def signal AirDataComputedOutput
+    name "Air Data Computed Output Signal"
+    description "Conditioned and computed airspeed, altitude, and VSI output from the air-data sensor to the navigation filter interface"
+    owner "Sensors Team"
+    level subsystem
+    requires ref datatype AirDataComputedData
+    safetylevel SIL-3

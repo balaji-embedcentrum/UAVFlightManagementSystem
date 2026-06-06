@@ -1,0 +1,121 @@
+hdef requirementset OperatorRequirements
+  name "UAS Operator Stakeholder Requirements — Flight Management System"
+  description """
+    UAS operator and platform-integrator requirements on the flight management system,
+    captured during ARP4754A requirements capture. Highest-level stakeholder requirements;
+    every system requirement refines one or more via 'refinedfrom'.
+    """
+  owner "UAS Program Office"
+  tags "stakeholder", "operator", "ARP4754A"
+  safetylevel SIL-3
+  level product
+
+  def requirement OP_REQ_001
+    name "Autonomous Mission Execution"
+    description "The FMS SHALL execute a programmed flight plan autonomously, navigating between waypoints within the specified accuracy."
+    rationale "Core operational purpose of the FMS."
+    verificationcriteria "Flight test demonstrates waypoint navigation within accuracy targets."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_002
+    name "Accurate Navigation"
+    description "The FMS SHALL provide accurate, integrity-monitored navigation across the operating envelope, including GNSS-degraded conditions."
+    rationale "Navigation integrity underpins guidance, containment, and safety."
+    verificationcriteria "Flight test against a truth reference; GNSS-degraded scenarios."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_003
+    name "Geofence Containment"
+    description "The FMS SHALL keep the aircraft within the operator-defined containment volume."
+    rationale "Containment is the primary ground-risk mitigation for UAS operation."
+    verificationcriteria "Geofence-breach scenarios confirm containment is maintained."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_004
+    name "Lost-Link Safety"
+    description "On loss of the C2 link, the FMS SHALL execute a safe, predefined contingency (RTL, loiter, or land)."
+    rationale "Loss of C2 must not lead to an unsafe or uncontained flight."
+    verificationcriteria "Link-loss injection confirms the configured contingency executes."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_005
+    name "Flight Termination"
+    description "The FMS SHALL provide an independent flight termination capability to bring the aircraft down within a designated safe area."
+    rationale "Required range-safety / last-resort containment function."
+    verificationcriteria "Flight termination test confirms independent activation and descent."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_006
+    name "No Fly-Away"
+    description "The FMS SHALL NOT command an uncommanded departure from the intended flight path (fly-away)."
+    rationale "Fly-away is a top hazard with airspace and ground-risk consequences."
+    verificationcriteria "Fault injection confirms fly-away prevention and safe response."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_007
+    name "Command and Control Link"
+    description "The FMS SHALL support the operator C2 and telemetry over line-of-sight and (where configured) SATCOM datalinks."
+    rationale "Operator command and situational awareness."
+    verificationcriteria "Datalink conformance and range tests."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_008
+    name "Airspace Integration"
+    description "For airspace-integrated variants, the FMS SHALL support detect-and-avoid and ADS-B for cooperative traffic."
+    rationale "Required to operate in shared/controlled airspace."
+    verificationcriteria "DAA and ADS-B integration tests per DO-365."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_009
+    name "Health Monitoring"
+    description "The FMS SHALL provide built-in test and vehicle health monitoring to the operator."
+    rationale "Operational readiness and maintenance."
+    verificationcriteria "BIT and health-reporting demonstration."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-2
+    level product
+
+  def requirement OP_REQ_010
+    name "Platform Variant Coverage"
+    description "The FMS platform SHALL cover small, tactical, and MALE UAS classes from a single managed product line."
+    rationale "Reuse across UAS platforms."
+    verificationcriteria "Variant configurations build and qualify for each platform class."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement OP_REQ_011
+    name "Design Assurance"
+    description "The FMS SHALL be developed to the allocated Design Assurance Level (DAL-B for tactical/MALE) under ARP4754A / DO-178C / DO-254."
+    rationale "Certification basis for UAS airworthiness."
+    verificationcriteria "DO-178C/DO-254 data and ARP4761 safety assessment delivered."
+    reqtype stakeholder
+    status approved
+    safetylevel SIL-3
+    level product

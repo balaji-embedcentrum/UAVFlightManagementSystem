@@ -1,0 +1,132 @@
+use functionset UAVFMSSystemFunctions
+use block UAVFlightManagementSystem
+use failureset FlightManagementComputerFailures
+use failureset NavigationFilterFailures
+use failureset SensorSuiteFailures
+use failureset CommandControlDatalinkFailures
+use failureset ContingencyManagementFailures
+use failureset ServoActuatorInterfaceFailures
+use failureset PowerManagementFailures
+
+hdef failureset UAVFMSSystemFailures
+  name "UAV FMS System-Level FMEA"
+  description """
+    System-level FMEA aggregating item failure modes into the FMS-level failure conditions
+    (fly-away, loss of containment, inadvertent termination, CFIT, unsafe lost-link) that are
+    the top events of the fault tree analyses per ARP4761.
+    """
+  owner "Safety Assessment Team"
+  safetylevel SIL-3
+  level system
+  timingreference ms
+  occursin ref block UAVFlightManagementSystem
+  tags "FMEA", "system-level", "UAS", "DAL-B"
+
+  def failuremode FM_SYS_FlyAway
+    name "System: Fly-Away"
+    description "Uncommanded departure from the intended flight path"
+    owner "Safety Assessment Team"
+    failurerate 1.0e-6
+    severity 9
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 50
+    recoverytime 0
+    causedby ref failuremode FM_FMC_GuidanceError within 50
+    causedby ref failuremode FM_FMC_ModeLogicFault within 50
+    causedby ref failuremode FM_SEN_IMUFault within 50
+    causedby ref failuremode FM_DL_CommandCorruption within 50
+    causedby ref failuremode FM_ACT_OutputRunaway within 20
+    detectedby ref function ModeManagement within 100
+    mitigatedby ref function ContingencyHandling within 400
+    affects ref function GuidanceLaw
+    allocatedto ref block UAVFlightManagementSystem
+
+  def failuremode FM_SYS_ContainmentLoss
+    name "System: Loss of Containment"
+    description "Aircraft exits the containment volume"
+    owner "Safety Assessment Team"
+    failurerate 1.0e-6
+    severity 9
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 500
+    propagationdelay 100
+    recoverytime 0
+    causedby ref failuremode FM_CM_GeofenceFault within 100
+    causedby ref failuremode FM_NAV_EstimateDivergence within 200
+    detectedby ref function GeofenceMonitoring within 200
+    mitigatedby ref function FlightTerminationControl within 300
+    affects ref function GeofenceMonitoring
+    allocatedto ref block UAVFlightManagementSystem
+
+  def failuremode FM_SYS_InadvertentTermination
+    name "System: Inadvertent Termination"
+    description "Flight termination activates without a valid command"
+    owner "Safety Assessment Team"
+    failurerate 1.0e-7
+    severity 9
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 0
+    causedby ref failuremode FM_CM_FalseTermination within 10
+    detectedby ref function FlightTerminationControl within 20
+    mitigatedby ref function FlightTerminationControl within 50
+    affects ref function FlightTerminationControl
+    allocatedto ref block UAVFlightManagementSystem
+
+  def failuremode FM_SYS_CFIT
+    name "System: Controlled Flight Into Terrain"
+    description "Navigation error leads to terrain/obstacle impact"
+    owner "Safety Assessment Team"
+    failurerate 5.0e-7
+    severity 9
+    occurrence 2
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 100
+    recoverytime 0
+    causedby ref failuremode FM_NAV_EstimateDivergence within 200
+    causedby ref failuremode FM_NAV_SensorFusionFault within 200
+    causedby ref failuremode FM_SEN_GNSSLoss within 500
+    detectedby ref function NavigationEstimation within 200
+    mitigatedby ref function ModeManagement within 800
+    affects ref function NavigationEstimation
+    allocatedto ref block UAVFlightManagementSystem
+
+  def failuremode FM_SYS_LostLinkUnsafe
+    name "System: Unsafe Lost-Link Behavior"
+    description "Failure to execute a safe contingency on C2 loss"
+    owner "Safety Assessment Team"
+    failurerate 1.0e-6
+    severity 7
+    occurrence 2
+    detectability 3
+    actionpriority medium
+    safetylevel SIL-3
+    faultdetectiontime 1000
+    faulttolerancetime 5000
+    propagationdelay 500
+    recoverytime 0
+    causedby ref failuremode FM_DL_LinkLoss within 1000
+    causedby ref failuremode FM_FMC_ProcessorFault within 500
+    causedby ref failuremode FM_PWR_PowerLoss within 500
+    detectedby ref function ContingencyHandling within 1000
+    mitigatedby ref function ContingencyHandling within 4000
+    affects ref function ContingencyHandling
+    allocatedto ref block UAVFlightManagementSystem

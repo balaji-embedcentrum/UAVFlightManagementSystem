@@ -1,0 +1,82 @@
+use requirementset PowerManagementRequirements
+use block PWR_PowerBoard
+
+hdef requirementset PWR_HardwareReqs
+  name "Power Management Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the PWR_PowerBoard, refining the PowerManagement item
+    requirements per DO-254 at DAL-B. Allocated to the power board hardware block and
+    traceable to the item-level power requirements.
+  """
+  owner "Power Team"
+  safetylevel SIL-2
+  level component
+  tags "power", "hardware-requirements", "DO-254", "DAL-B", "28VDC", "PWR_PowerBoard"
+
+  def requirement PWR_HWREQ_001
+    name "Dual-Feed Diode-OR Input with Hot-Swap"
+    description """
+      The PWR_PowerBoard SHALL implement an ideal-diode ORing circuit on both 28 VDC input
+      feeds using low-loss PowerPAD MOSFETs with a gate-driver IC, providing automatic
+      hot-swap switchover to the backup feed within 2 ms of primary-feed failure with less
+      than 0.5 V forward drop under full load current.
+    """
+    rationale "Hardware enforcement of redundant-feed requirement; MOSFET ORing minimises dissipation."
+    verificationcriteria "Bench: primary-feed disconnect at full load; measure switchover time and voltage droop."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_002
+    allocatedto ref block PWR_PowerBoard
+
+  def requirement PWR_HWREQ_002
+    name "DC-DC Regulated Rails"
+    description """
+      The PWR_PowerBoard SHALL provide isolated, regulated output rails of 3.3 V (±2%),
+      5.0 V (±2%), and 12.0 V (±3%) using synchronous buck or push-pull DC-DC converters
+      rated to the full avionics load. Each rail SHALL include over-voltage, over-current,
+      and short-circuit protection with automatic restart after fault clearance.
+    """
+    rationale "Regulated stable rails are the primary design output; protection ensures fault containment."
+    verificationcriteria "Rail voltage and load regulation measurements; fault injection (short circuit, overload)."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_001
+    allocatedto ref block PWR_PowerBoard
+
+  def requirement PWR_HWREQ_003
+    name "Hold-Up Capacitor Bank and Brown-Out Detection"
+    description """
+      The PWR_PowerBoard SHALL include a hold-up capacitor bank sufficient to sustain all
+      regulated output rails within tolerance for at least 30 ms following total loss of
+      input power at maximum avionics load. A hardware comparator SHALL detect input voltage
+      below 18 V and assert the PowerFault discrete to the FMC within 2 ms.
+    """
+    rationale "Provides orderly shutdown window; brown-out discrete gives FMC deterministic fault notification."
+    verificationcriteria "Input power removal at full load: measure rail hold-up duration and PowerFault assertion latency."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_003
+    allocatedto ref block PWR_PowerBoard
+
+  def requirement PWR_HWREQ_004
+    name "Environmental Qualification (DO-160G)"
+    description """
+      The PWR_PowerBoard SHALL meet DO-160G Category A environmental requirements for
+      temperature (Section 4), vibration (Section 8), humidity (Section 6), power input
+      (Section 16 Category Z, 28 VDC), conducted susceptibility (Section 18), and HIRF
+      (Section 20) for its intended LRU installation environment.
+    """
+    rationale "Airborne hardware environmental robustness per certification baseline."
+    verificationcriteria "DO-160G qualification test reports for each applicable section."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement PWR_REQ_001
+    allocatedto ref block PWR_PowerBoard

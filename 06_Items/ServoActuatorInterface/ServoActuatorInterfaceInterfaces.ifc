@@ -1,0 +1,87 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset ServoActuatorInterfaceInterfaces
+  name "Servo Actuator Interface Internal Interfaces"
+  description """
+    Interfaces internal to the servo actuator interface item: PWM servo channels,
+    serial servo bus (SBUS), ESC throttle command, servo position feedback, and
+    output-current monitoring. These signals flow between the ACT_ServoInterface
+    hardware block and the FMC actuator-command bus.
+  """
+  owner "Actuation Team"
+  tags "servo", "ESC", "PWM", "SBUS", "actuator", "internal-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block ServoActuatorInterface
+
+  def datatype PWMFrameData
+    name "PWM Frame Data"
+    description "Single PWM channel value: pulse width in microseconds (1000–2000 µs), channel index, and validity flag"
+    level subsystem
+
+  def datatype SerialServoFrameData
+    name "Serial Servo Frame Data"
+    description "SBUS/DSM frame: 16-channel packed values, frame counter, failsafe flag, and loss-of-signal flag"
+    level subsystem
+
+  def datatype ESCCommandData
+    name "ESC Command Data"
+    description "ESC throttle command: normalised 0–100% throttle, arming state, and channel index"
+    level subsystem
+
+  def datatype ServoFeedbackData
+    name "Servo Position Feedback Data"
+    description "Per-channel servo position (12-bit ADC count), position in degrees, and validity flag"
+    level subsystem
+
+  def datatype CurrentMonitorData
+    name "Output Current Monitor Data"
+    description "Per-channel output current measurement (mA), over-current flag, and aggregate board current (mA)"
+    level subsystem
+
+  def signal PWMServoChannels
+    name "PWM Servo Channels"
+    description "Multi-channel PWM output signals (up to 8 channels) driving control-surface servos"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype PWMFrameData
+    safetylevel SIL-3
+
+  def signal SerialServoBus
+    name "Serial Servo Bus (SBUS)"
+    description "SBUS serial frame carrying up to 16 servo channel values to bus-capable servos"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype SerialServoFrameData
+    safetylevel SIL-3
+
+  def signal ESCThrottleCommand
+    name "ESC Throttle Command"
+    description "Conditioned throttle-command signal to the propulsion ESC(s), with arming interlock"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype ESCCommandData
+    safetylevel SIL-3
+
+  def signal ServoPositionFeedback
+    name "Servo Position Feedback"
+    description "Per-channel position feedback from servo potentiometers / encoders to the monitoring circuit"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype ServoFeedbackData
+    safetylevel SIL-3
+
+  def signal OutputCurrentMonitor
+    name "Output Current Monitor"
+    description "Per-channel and aggregate output-current telemetry; over-current flag asserts fail-safe path"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype CurrentMonitorData
+    safetylevel SIL-3
+
+  def operation FailSafeAssert
+    name "Fail-Safe Assert"
+    description "Hardware operation that forces all servo channels to pre-programmed fail-safe positions"
+    owner "Actuation Team"
+    level subsystem
+    requires ref datatype PWMFrameData
+    safetylevel SIL-3

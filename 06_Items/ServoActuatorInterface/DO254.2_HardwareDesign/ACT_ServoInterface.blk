@@ -1,0 +1,102 @@
+use block ServoActuatorInterface
+use interfaceset ServoActuatorInterfaceInterfaces
+
+hdef block ACT_ServoInterface
+  name """ACT Servo Interface Board"""
+  description """
+    The servo-interface hardware block of the servo actuator interface item, developed to
+    DO-254 DAL-B. Implements an 8-channel PWM servo driver (50–400 Hz, 12-bit resolution),
+    a 16-channel SBUS serial servo output, four isolated ESC throttle-command outputs,
+    per-channel output-current sensing (0–5 A / 10 mA LSB), per-channel servo-position
+    ADC feedback (12-bit), and a dedicated hardware fail-safe comparator circuit that
+    asserts pre-loaded safe PWM values on all outputs within 20 ms of watchdog-strobe
+    loss — independently of any processor or software state.
+  """
+  owner """Actuation Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "servo-driver", "ESC", "PWM", "SBUS", "fail-safe", "output-monitoring", "DO-254", "DAL-B"
+  needs ref signal ActuatorCommand
+  provides ref signal PWMServoChannels
+  provides ref signal SerialServoBus
+  provides ref signal ESCThrottleCommand
+  needs ref signal ServoPositionFeedback
+  needs ref signal OutputCurrentMonitor
+  provides ref operation FailSafeAssert
+  decomposedfrom ref block ServoActuatorInterface
+
+  def characteristic PWMResolution
+    name """PWM Output Resolution"""
+    description """Pulse-width resolution per servo output channel"""
+    chartype critical
+    unit """bits"""
+    nominalvalue """12.0"""
+    upperlimit """16.0"""
+    lowerlimit """10.0"""
+    tolerance """0.0"""
+    controlmethod """Bench measurement of minimum step width with calibrated pulse-width analyser"""
+    measuringequipment """Precision pulse-width analyser / logic analyser"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-ACT-HW-001"""
+
+  def characteristic FailSafeResponseTime
+    name """Fail-Safe Comparator Response Time"""
+    description """Time from watchdog-strobe loss to hardware assertion of fail-safe output values on all servo channels"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """15.0"""
+    upperlimit """20.0"""
+    lowerlimit """2.0"""
+    tolerance """1.0"""
+    controlmethod """Bench fault injection: remove watchdog strobe, measure time to fail-safe position on all channels with oscilloscope"""
+    measuringequipment """Oscilloscope + servo load bench"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-ACT-HW-002"""
+
+  def characteristic CurrentSenseResolution
+    name """Output Current Sensing Resolution"""
+    description """Minimum detectable current step per output channel for the current-monitoring circuit"""
+    chartype significant
+    unit """mA"""
+    nominalvalue """10.0"""
+    upperlimit """50.0"""
+    lowerlimit """5.0"""
+    tolerance """2.0"""
+    controlmethod """Calibration sweep with precision current source against ADC readings"""
+    measuringequipment """Precision current source + calibrated multimeter"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production inspection"""
+    documentreference """UAVFMS-ACT-HW-003"""
+
+  def characteristic ESCIsolationVoltage
+    name """ESC Output Galvanic Isolation Voltage"""
+    description """Minimum isolation voltage between ESC throttle outputs and avionics signal ground"""
+    chartype significant
+    unit """V"""
+    nominalvalue """500.0"""
+    upperlimit """1500.0"""
+    lowerlimit """300.0"""
+    tolerance """20.0"""
+    controlmethod """Hi-pot isolation test between ESC output rails and signal ground plane"""
+    measuringequipment """Hi-pot tester"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production inspection"""
+    documentreference """UAVFMS-ACT-HW-004"""
+
+  def characteristic BoardMTBF
+    name """ACT ServoInterface Board MTBF"""
+    description """Predicted mean time between failures of the servo interface board assembly"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """55000.0"""
+    upperlimit """110000.0"""
+    lowerlimit """25000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-ACT-HW-005"""

@@ -1,0 +1,79 @@
+use functionset UAVFMSSystemFunctions
+use requirementset NavigationFilterRequirements
+use failureset UAVFMSSystemFailures
+use block NavigationFilter
+use testset UAVFMSSystemTests
+
+hdef failureset NavigationFilterFailures
+  name "Navigation Filter FMEA"
+  description """
+    FMEA for the NavigationFilter item. Covers EKF state-estimate divergence and sensor-
+    fusion faults, and their propagation to the system-level CFIT failure condition. Both
+    failure modes are detectable via the RAIM integrity monitor embedded in the
+    NavigationEstimation function and mitigated via ModeManagement commanding RTL.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block NavigationFilter
+  propagateto ref failureset UAVFMSSystemFailures
+  tags "FMEA", "NavigationFilter", "DAL-B", "EKF", "GNSS-INS"
+
+  def failuremode FM_NAV_EstimateDivergence
+    name "Navigation Estimate Divergence"
+    description """
+      The EKF state estimate diverges silently from truth: the filter covariance is
+      optimistic relative to the true position error, so the integrity monitor does not
+      assert NavDegraded. Causes include undetected IMU bias step, GNSS multipath
+      correlated across all visible SVs, or a software fault in the propagation kernel.
+      A diverged NavState propagates to guidance and geofencing as a plausible but
+      incorrect position, potentially causing a controlled-flight-into-terrain (CFIT)
+      trajectory.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-7
+    severity 9
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 500
+    faulttolerancetime 2000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_CFIT within 2000
+    detectedby ref function NavigationEstimation within 500
+    mitigatedby ref function ModeManagement within 1500
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement NAV_REQ_002
+    allocatedto ref block NavigationFilter
+
+  def failuremode FM_NAV_SensorFusionFault
+    name "Sensor Fusion Fault"
+    description """
+      A fault in the sensor-fusion data path corrupts the fused NavState: this includes
+      hardware bus errors on the IMU or GNSS interface (data corruption, stuck frames),
+      software faults in the measurement-update or aiding logic, or loss of one sensor
+      branch without graceful degradation. The fused output is erroneous and may not
+      be flagged by the integrity monitor if the fault is systematic (e.g., frozen IMU
+      data passing a CRC check). The corrupted NavState propagates to guidance commands
+      and can produce uncommanded manoeuvres consistent with a CFIT scenario.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-7
+    severity 9
+    occurrence 2
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 1000
+    propagationdelay 50
+    recoverytime 0
+    effects ref failuremode FM_SYS_CFIT within 1000
+    detectedby ref function NavigationEstimation within 200
+    mitigatedby ref function ModeManagement within 800
+    testedby ref testcase TC_SYS_005
+    derivedfrom ref requirement NAV_REQ_002
+    allocatedto ref block NavigationFilter

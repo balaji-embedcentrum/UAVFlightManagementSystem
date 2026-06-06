@@ -1,0 +1,20 @@
+hdef productline UAVFlightManagementSystemProductLine
+  name "UAV Flight Management System Product Line"
+  description """
+    Product line for the flight management system (FMS) / autopilot of unmanned aircraft
+    systems (UAS). The FMS performs navigation (GNSS/INS sensor fusion), guidance and
+    autopilot control, flight-plan and mode management, command-and-control datalink
+    handling, and the safety functions required for unmanned operation: geofencing /
+    containment, lost-link management, and flight termination. Developed under ARP4754A
+    with the safety assessment per ARP4761 and software to DO-178C (DAL-B for tactical and
+    MALE classes). Supports small, tactical, and MALE UAS variants through variant
+    management. Full MBSE digital twin with bilateral traceability.
+    """
+  owner "Systems Engineering Team"
+  domain "aerospace", "unmanned-aircraft", "avionics", "autonomy", "flight-management"
+  compliance "ARP4754A", "ARP4761", "DO-178C DAL-B", "DO-254 DAL-B", "DO-160G", "STANAG 4671", "DO-365 (DAA)"
+  firstrelease "2027-06-01"
+  tags "UAS", "FMS", "autopilot", "DAL-B", "GNSS-INS", "geofence", "lost-link", "flight-termination", "digital-twin"
+  safetylevel SIL-3
+  status approved
+  region "Global", "Europe (EASA)", "North America (FAA)"

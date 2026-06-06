@@ -1,0 +1,73 @@
+use block UAVFlightManagementSystem
+use block DL_ProtocolStack
+use block DL_RadioModule
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset CommandControlDatalinkInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use featureset UAVFMSFeatures
+
+hdef block CommandControlDatalink
+  name """Command and Control Datalink"""
+  description """
+    The command-and-control datalink item: a combined SW+HW item providing the encrypted and
+    authenticated C2 uplink from the ground control station and the telemetry downlink to the
+    ground station. Implements the full protocol stack in software (DO-178C DAL-B) and drives
+    a LOS radio module in hardware (DO-254 DAL-B). Continuously monitors link quality, declares
+    a lost-link condition when the C2 signal is absent beyond the timeout threshold, and
+    provides the LinkStatus signal to the contingency-management item. Optional SATCOM fallback
+    extends range.
+  """
+  designrationale """
+    Separating the protocol stack (software) from the RF front-end (hardware) allows the
+    cryptographic and integrity logic to be developed and certified under DO-178C while the
+    radio hardware follows the DO-254 assurance path. The lost-link declaration is performed
+    in the protocol stack so that the timing guarantee is under software control and fully
+    traceable to the DAL-B safety requirement. A hardware watchdog in the radio module ensures
+    the RF path can be de-keyed independently of the processor.
+  """
+  owner """Datalink Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "datalink", "C2", "telemetry", "LOS", "radio", "DO-178C", "DO-254", "DAL-B", "encrypted"
+  needs ref signal VehicleHealth
+  provides ref signal C2Command
+  provides ref signal TelemetryData
+  provides ref signal LinkStatus
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block DL_ProtocolStack
+  decomposesto ref block DL_RadioModule
+  implements ref function DatalinkManagement
+  enables ref feature Datalink
+  derivedfrom ref requirement SYS_REQ_010
+
+  def characteristic C2LinkDataRate
+    name """C2 Uplink Data Rate"""
+    description """Minimum sustained C2 uplink data rate under nominal LOS conditions"""
+    chartype critical
+    unit """kbps"""
+    nominalvalue """100.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """5.0"""
+    controlmethod """RF bench test at rated range with calibrated path loss"""
+    measuringequipment """Spectrum analyser + protocol tester"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CDL-001"""
+
+  def characteristic LinkLatency
+    name """End-to-End Link Latency"""
+    description """One-way latency from GCS transmit to C2Command output at the FMC interface"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """20.0"""
+    upperlimit """50.0"""
+    lowerlimit """5.0"""
+    tolerance """2.0"""
+    controlmethod """Hardware timestamping at GCS and FMC interface"""
+    measuringequipment """Logic analyser + protocol tester"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CDL-002"""

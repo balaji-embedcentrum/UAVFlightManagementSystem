@@ -1,0 +1,35 @@
+use block FlightManagementComputer
+use interfaceset FlightManagementComputerInterfaces
+
+hdef block FMC_ProcessorBoard
+  name """FMC Processor Board"""
+  description """
+    The processor-board hardware of the FMC, developed to DO-254 DAL-B: avionics processor
+    with ECC memory and partitioning support, external windowed watchdog with a hardware reset
+    path, and the avionics I/O (ARINC 429, discretes, serial) to sensors, datalink, and
+    actuators.
+  """
+  owner """FMC Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "processor-board", "FMC", "DO-254", "watchdog"
+  needs ref signal PartitionHealth
+  provides ref operation WatchdogHandshake
+  provides ref operation PartitionBIT
+  decomposedfrom ref block FlightManagementComputer
+
+  def characteristic BoardMTBF
+    name """Board MTBF"""
+    description """Predicted mean time between failures of the processor board"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """40000.0"""
+    upperlimit """80000.0"""
+    lowerlimit """20000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-FMC-HW-001"""

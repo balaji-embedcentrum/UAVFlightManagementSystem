@@ -1,0 +1,85 @@
+use featureset UAVFMSFeatures
+use variantset UAS_MALE
+
+hdef configset UAVFMSFeatures_Config
+  name "UAV FMS Configuration Set"
+  description "Auto-generated configuration from UAS_MALE.vml variant model selections"
+  owner "Product Engineering"
+  generatedfrom ref variantset UAS_MALE
+  generatedat "2026-06-06T12:00:00.000Z"
+  tags "variant", "config", "auto-generated", "male"
+
+  def config c_CoreFunctions 1
+    basedon ref feature CoreFunctions
+  def config c_FlightManagement 1
+    basedon ref feature FlightManagement
+  def config c_Guidance 1
+    basedon ref feature Guidance
+  def config c_Navigation 1
+    basedon ref feature Navigation
+  def config c_NavSource 1
+    basedon ref feature NavSource
+  def config c_GNSSINSNav 1
+    basedon ref feature GNSSINSNav
+  def config c_VisualInertialNav 0
+    basedon ref feature VisualInertialNav
+  def config c_Datalink 1
+    basedon ref feature Datalink
+  def config c_Autonomy 1
+    basedon ref feature Autonomy
+  def config c_AutonomyLevel 1
+    basedon ref feature AutonomyLevel
+  def config c_RemotePiloted 0
+    basedon ref feature RemotePiloted
+  def config c_Automatic 0
+    basedon ref feature Automatic
+  def config c_Autonomous 1
+    basedon ref feature Autonomous
+  def config c_SafetySystem 1
+    basedon ref feature SafetySystem
+  def config c_Geofencing 1
+    basedon ref feature Geofencing
+  def config c_LostLinkManagement 1
+    basedon ref feature LostLinkManagement
+  def config c_FlightTermination 1
+    basedon ref feature FlightTermination
+  def config c_DetectAndAvoid 1
+    basedon ref feature DetectAndAvoid
+  def config c_HealthMonitor 1
+    basedon ref feature HealthMonitor
+  def config c_PlatformVariants 1
+    basedon ref feature PlatformVariants
+  def config c_PlatformClass 1
+    basedon ref feature PlatformClass
+  def config c_SmallUAS 0
+    basedon ref feature SmallUAS
+  def config c_TacticalUAS 0
+    basedon ref feature TacticalUAS
+  def config c_MALE_UAS 1
+    basedon ref feature MALE_UAS
+  def config c_DesignAssurance 1
+    basedon ref feature DesignAssurance
+  def config c_DALevel 1
+    basedon ref feature DALevel
+  def config c_DAL_B 1
+    basedon ref feature DAL_B
+  def config c_DAL_C 0
+    basedon ref feature DAL_C
+  def config c_CommLinks 1
+    basedon ref feature CommLinks
+  def config c_CommandControlLink 1
+    basedon ref feature CommandControlLink
+  def config c_SATCOMLink 1
+    basedon ref feature SATCOMLink
+  def config c_ADSB 1
+    basedon ref feature ADSB
+  def config c_Payload 1
+    basedon ref feature Payload
+  def config c_EOIRPayload 1
+    basedon ref feature EOIRPayload
+  def config c_MappingPayload 1
+    basedon ref feature MappingPayload
+
+// This file was auto-generated from UAS_MALE.vml
+// Configuration values: 1 = enabled, 0 = disabled
+// Do not edit manually - regenerate from variant model instead

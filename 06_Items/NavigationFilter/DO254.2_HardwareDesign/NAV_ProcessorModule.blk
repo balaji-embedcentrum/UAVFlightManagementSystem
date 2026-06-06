@@ -1,0 +1,53 @@
+use block NavigationFilter
+use interfaceset NavigationFilterInterfaces
+
+hdef block NAV_ProcessorModule
+  name """Navigation Processor Module"""
+  description """
+    The processor-module hardware of the NavigationFilter item, developed to DO-254 DAL-B.
+    Hosts the navigation processor (FPU-capable, ECC RAM) that runs the EKF software, a
+    dedicated SPI/RS-422 IMU interface with hardware timestamping, and the GNSS receiver
+    UART/SPI interface. Provides the raw IMU and GNSS frames to the filter software via DMA
+    ring buffers, and receives the formatted NavState for output over the avionics bus to
+    the FMC.
+  """
+  owner """Navigation Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "processor-module", "NavigationFilter", "DO-254", "DAL-B", "IMU-interface"
+  needs ref signal IMURawBuffer
+  needs ref signal GNSSRawBuffer
+  needs ref signal AirDataBuffer
+  provides ref signal EKFState
+  decomposedfrom ref block NavigationFilter
+
+  def characteristic NavProcessorMTBF
+    name """Navigation Processor Module MTBF"""
+    description """Predicted mean time between failures of the navigation processor module"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """50000.0"""
+    upperlimit """100000.0"""
+    lowerlimit """25000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217 at rated junction temperature"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-NAV-HW-001"""
+
+  def characteristic IMUTimestampJitter
+    name """IMU Hardware Timestamp Jitter"""
+    description """Peak-to-peak jitter of the hardware timestamp applied to each IMU sample"""
+    chartype critical
+    unit """us"""
+    nominalvalue """10.0"""
+    upperlimit """50.0"""
+    lowerlimit """0.0"""
+    tolerance """5.0"""
+    controlmethod """Logic analyser capture of the timestamp latch relative to the IMU DRDY interrupt"""
+    measuringequipment """Logic analyser"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-NAV-HW-002"""

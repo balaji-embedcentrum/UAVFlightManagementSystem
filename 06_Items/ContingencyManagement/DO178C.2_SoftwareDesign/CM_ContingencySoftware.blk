@@ -1,0 +1,26 @@
+use block ContingencyManagement
+use requirementset CM_SoftwareReqs
+use interfaceset ContingencyManagementInterfaces
+
+hdef block CM_ContingencySoftware
+  name """Contingency Management Software"""
+  description """
+    The software element of the contingency management item, developed to DO-178C DAL-B.
+    Implements the geofence polygon and altitude evaluation task, the lost-link watchdog
+    and contingency dispatch task, and the FTS command generation module. Executes on the
+    contingency management processor in a time-partitioned (ARINC 653-style) scheduler with
+    space isolation between the geofence, lost-link, and FTS tasks. The HMAC authentication
+    key is held in a separate read-only NVM partition inaccessible to other partitions.
+  """
+  owner """Safety Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "contingency", "geofence", "lost-link", "FTS", "DO-178C", "DAL-B"
+  needs ref signal NavState
+  needs ref signal LinkStatus
+  provides ref signal GeofenceStatus
+  provides ref signal GeofenceBreachPrediction
+  provides ref signal TerminationTrigger
+  provides ref signal ArmCommand
+  decomposedfrom ref block ContingencyManagement

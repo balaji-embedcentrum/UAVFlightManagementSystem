@@ -1,0 +1,73 @@
+use requirementset ContingencyManagementRequirements
+use block CM_ContingencySoftware
+
+hdef requirementset CM_SoftwareReqs
+  name "Contingency Management Software Requirements (DO-178C)"
+  description """
+    Software high-level requirements for the contingency management software, refining the
+    contingency management item requirements per DO-178C at DAL-B. Allocated to the
+    CM_ContingencySoftware block. Covers geofence evaluation logic, lost-link detection
+    and contingency dispatch, and the software-side FTS command generation.
+  """
+  owner "Safety Software Team"
+  safetylevel SIL-3
+  level module
+  tags "contingency", "software-requirements", "DO-178C", "DAL-B"
+
+  def requirement CM_SWREQ_001
+    name "Geofence Polygon Evaluation"
+    description """
+      The software SHALL implement a point-in-polygon test against the loaded containment
+      polygon and a separate altitude-limit check at each evaluation cycle. It SHALL compute
+      a time-to-boundary estimate using the current ground-speed vector and assert the
+      GeofenceBreachPrediction signal when the estimated time-to-boundary falls below the
+      configured warning threshold (default 10 s). The evaluation SHALL complete within
+      100 ms of receiving updated NavState data.
+    """
+    rationale "Realizes the geofence monitoring function with predictive breach logic."
+    verificationcriteria "Requirements-based tests on representative polygon shapes (convex, concave, near-boundary) and boundary conditions; MC/DC coverage per DO-178C DAL-B."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CM_REQ_001
+    allocatedto ref block CM_ContingencySoftware
+
+  def requirement CM_SWREQ_002
+    name "Lost-Link Detection and Contingency Dispatch"
+    description """
+      The software SHALL monitor the LinkStatus signal and maintain a watchdog counter that
+      increments each evaluation cycle. On expiry of the configured lost-link timeout without
+      a valid link-healthy indication, the software SHALL dispatch the pre-configured
+      contingency action (RTL, loiter, or land) via the ContingencyOp interface. The software
+      SHALL log the contingency activation event with a UTC timestamp to the onboard data
+      recorder.
+    """
+    rationale "Realizes the lost-link contingency detection and dispatch function."
+    verificationcriteria "Link-loss injection tests for each configured contingency action; log entry verified for each activation."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CM_REQ_002
+    refinedfrom ref requirement CM_REQ_005
+    allocatedto ref block CM_ContingencySoftware
+
+  def requirement CM_SWREQ_003
+    name "FTS Command Generation and Authentication"
+    description """
+      The software SHALL generate a TerminationTrigger carrying a valid HMAC-SHA256
+      TerminationAuthToken only when the contingency hierarchy is exhausted or a ground-initiated
+      termination command with a valid token is received. The software SHALL verify that the FTS
+      arm state is ARM_STEP_2 before transmitting the trigger. The HMAC key SHALL be loaded from
+      the secure NVM partition and SHALL not be accessible from any other software partition.
+    """
+    rationale "Realizes the software side of the FTS command generation; key isolation prevents software-path false activation."
+    verificationcriteria "Fault injection: verify trigger is not generated without ARM_STEP_2; replay-attack test confirms monotonic sequence number rejection; key-partition isolation verified by DO-178C structural analysis."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CM_REQ_003
+    refinedfrom ref requirement CM_REQ_004
+    allocatedto ref block CM_ContingencySoftware

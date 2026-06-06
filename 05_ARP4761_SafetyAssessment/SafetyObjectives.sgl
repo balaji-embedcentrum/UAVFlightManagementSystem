@@ -1,0 +1,100 @@
+use hazardanalysis FunctionalHazardAssessment
+use itemdefinition UAVFMSItem
+
+hdef safetygoalset UAVFMSSafetyObjectives
+  name "UAV FMS Safety Objectives"
+  description """
+    Safety objectives derived from the FHA per ARP4761. Each states the required safe
+    behavior, timing, and traceability to the system safety requirements.
+    """
+  owner "Safety Assessment Lead"
+  tags "ARP4761", "safety-objectives", "DAL-B"
+  safetylevel SIL-3
+
+  def safetygoal SO01_PreventFlyAway
+    name "Prevent Fly-Away"
+    description """
+      The FMS SHALL prevent an uncommanded departure from the intended flight path; on
+      detection of a fly-away condition it SHALL revert to a safe mode or contingency.
+      """
+    owner "Safety Assessment Lead"
+    tags "fly-away", "DAL-B"
+    safetylevel SIL-3
+    derivedfrom ref hazard H01_FlyAway
+    mitigates ref hazard H01_FlyAway
+    safestate """Revert to a stabilized safe mode (loiter/RTL) or terminate within the safe area."""
+    faulttoleranttime 500
+    emergencyoperationtime 0
+    allocatedto ref item UAVFMSItem
+    leadsto ref requirement SYS_REQ_007
+    leadsto ref requirement SYS_REQ_009
+
+  def safetygoal SO02_MaintainContainment
+    name "Maintain Containment"
+    description """
+      The FMS SHALL keep the aircraft within the containment volume; on an uncontainable
+      condition it SHALL terminate within the safe area.
+      """
+    owner "Safety Assessment Lead"
+    tags "containment", "geofence", "DAL-B"
+    safetylevel SIL-3
+    derivedfrom ref hazard H02_ContainmentLoss
+    mitigates ref hazard H02_ContainmentLoss
+    safestate """Turn-back/loiter inside the boundary, or flight termination within the safe area."""
+    faulttoleranttime 500
+    emergencyoperationtime 0
+    allocatedto ref item UAVFMSItem
+    leadsto ref requirement SYS_REQ_004
+    leadsto ref requirement SYS_REQ_006
+
+  def safetygoal SO03_PreventInadvertentTermination
+    name "Prevent Inadvertent Flight Termination"
+    description """
+      The FMS SHALL NOT activate flight termination without a valid, authenticated command or
+      a confirmed uncontainable condition.
+      """
+    owner "Safety Assessment Lead"
+    tags "termination", "DAL-B"
+    safetylevel SIL-3
+    derivedfrom ref hazard H03_InadvertentTermination
+    mitigates ref hazard H03_InadvertentTermination
+    safestate """Termination inhibited unless armed and validly commanded/confirmed."""
+    faulttoleranttime 100
+    emergencyoperationtime 0
+    allocatedto ref item UAVFMSItem
+    leadsto ref requirement SYS_REQ_008
+
+  def safetygoal SO04_PreventCFIT
+    name "Prevent Controlled Flight Into Terrain"
+    description """
+      The FMS SHALL bound navigation error and degrade safely when integrity is lost, so a
+      navigation error does not lead to terrain impact.
+      """
+    owner "Safety Assessment Lead"
+    tags "cfit", "navigation", "DAL-B"
+    safetylevel SIL-3
+    derivedfrom ref hazard H04_CFIT
+    mitigates ref hazard H04_CFIT
+    safestate """Degrade to a safe mode (climb/loiter) when navigation integrity is lost."""
+    faulttoleranttime 1000
+    emergencyoperationtime 0
+    allocatedto ref item UAVFMSItem
+    leadsto ref requirement SYS_REQ_002
+    leadsto ref requirement SYS_REQ_003
+
+  def safetygoal SO05_SafeLostLinkBehavior
+    name "Safe Lost-Link Behavior"
+    description """
+      On loss of the C2 link the FMS SHALL execute a predefined safe contingency that keeps
+      the aircraft contained and controlled.
+      """
+    owner "Safety Assessment Lead"
+    tags "lost-link", "DAL-B"
+    safetylevel SIL-3
+    derivedfrom ref hazard H05_LostLinkUnsafe
+    mitigates ref hazard H05_LostLinkUnsafe
+    safestate """Execute the configured contingency (RTL/loiter/land) within the lost-link timeout."""
+    faulttoleranttime 5000
+    emergencyoperationtime 0
+    allocatedto ref item UAVFMSItem
+    leadsto ref requirement SYS_REQ_005

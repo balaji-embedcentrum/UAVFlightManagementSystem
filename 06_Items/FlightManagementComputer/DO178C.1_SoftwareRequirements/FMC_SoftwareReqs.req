@@ -1,0 +1,66 @@
+use requirementset FlightManagementComputerRequirements
+use functionset FMC_SoftwareFunctions
+use block FMC_FlightSoftware
+
+hdef requirementset FMC_SoftwareReqs
+  name "FMC Software Requirements (DO-178C)"
+  description """
+    Software high-level requirements for the flight management computer, refining the FMC item
+    requirements per DO-178C at DAL-B. Allocated to the flight-software block.
+    """
+  owner "FMC Software Team"
+  safetylevel SIL-3
+  level module
+  tags "FMC", "software-requirements", "DO-178C", "DAL-B"
+
+  def requirement FMC_SWREQ_001
+    name "Flight Plan and Sequencing"
+    description "The software SHALL store and sequence the flight plan and execute mission items."
+    rationale "Realizes flight-plan management."
+    verificationcriteria "Requirements-based tests + structural coverage."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement FMC_REQ_001
+    implements ref function FMC_FlightPlanSW
+    allocatedto ref block FMC_FlightSoftware
+
+  def requirement FMC_SWREQ_002
+    name "Guidance and Autopilot Laws"
+    description "The software SHALL implement guidance laws and autopilot inner loops with envelope/rate limits."
+    rationale "Realizes guidance/autopilot in software."
+    verificationcriteria "Reference-model comparison and coverage."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement FMC_REQ_002
+    implements ref function FMC_GuidanceSW
+    allocatedto ref block FMC_FlightSoftware
+
+  def requirement FMC_SWREQ_003
+    name "Mode Logic and Fly-Away Monitor"
+    description "The software SHALL implement the flight-mode state machine and a fly-away monitor in a protected partition."
+    rationale "Realizes mode management and fly-away inhibition."
+    verificationcriteria "Transition coverage and fault-injection."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement FMC_REQ_003
+    implements ref function FMC_ModeSW
+    allocatedto ref block FMC_FlightSoftware
+
+  def requirement FMC_SWREQ_004
+    name "BIT and Health"
+    description "The software SHALL implement BIT and vehicle health aggregation."
+    rationale "Realizes health monitoring."
+    verificationcriteria "BIT coverage analysis."
+    reqtype software
+    status approved
+    safetylevel SIL-2
+    level module
+    refinedfrom ref requirement FMC_REQ_005
+    implements ref function FMC_HealthSW
+    allocatedto ref block FMC_FlightSoftware

@@ -1,0 +1,22 @@
+use block NavigationFilter
+use functionset NAV_SoftwareFunctions
+
+hdef block NAV_FilterSoftware
+  name """Navigation Filter Software"""
+  description """
+    The filter-software element of the NavigationFilter item, developed to DO-178C DAL-B.
+    Implements the 15-state loosely-coupled GNSS/INS EKF (strapdown mechanisation at
+    400 Hz, GNSS measurement update at 10 Hz, barometric/airspeed aiding), the chi-squared
+    RAIM integrity monitor with FDE, and the GNSS-denied dead-reckoning coasting mode.
+    Executes as a rate-monotonic periodic task on the NAV_ProcessorModule with a dedicated
+    time partition; the NavState output is double-buffered to ensure atomic reads by the
+    FMC guidance task.
+  """
+  owner """Navigation Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "NavigationFilter", "DO-178C", "DAL-B", "EKF", "RAIM"
+  decomposedfrom ref block NavigationFilter
+  implements ref function NAV_EKF_SW
+  implements ref function NAV_IntegrityMonitor_SW

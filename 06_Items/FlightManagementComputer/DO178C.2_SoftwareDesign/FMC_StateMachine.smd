@@ -1,0 +1,72 @@
+use functionset FMC_SoftwareFunctions
+use block FMC_FlightSoftware
+
+hdef statemachine FMC_StateMachine
+  name "FMC Software Execution States"
+  description """
+    Execution-state machine of the FMC flight software: boot/BIT, the running guidance loop
+    with monitoring, a degraded/safe-mode state, and a contingency state that hands off to the
+    contingency manager.
+    """
+  owner "FMC Software Team"
+  safetylevel SIL-3
+  status approved
+  allocatedto ref block FMC_FlightSoftware
+
+  def state BootBIT
+    name "Boot / BIT"
+    description "Power-up self-test and partition initialization"
+    owner "FMC Software Team"
+    status implemented
+    initialstate true
+
+  def state RunGuidance
+    name "Run Guidance + Monitor"
+    description "Nominal guidance/autopilot with the fly-away and health monitors active"
+    owner "FMC Software Team"
+    status implemented
+
+  def state DegradedMode
+    name "Degraded / Safe Mode"
+    description "Reduced-capability safe mode on integrity loss"
+    owner "FMC Software Team"
+    status implemented
+
+  def state ContingencyHandoff
+    name "Contingency Handoff"
+    description "Hand off to the contingency manager (RTL/loiter/land/terminate)"
+    owner "Safety Team"
+    status implemented
+    endstate true
+
+  def transition BootPass
+    name "Boot Passed"
+    description "Self-test passed"
+    from ref state BootBIT
+    to ref state RunGuidance
+    condition "bit_passed"
+    call ref function FMC_GuidanceSW
+
+  def transition IntegrityLoss
+    name "Integrity Loss"
+    description "Navigation integrity lost; degrade to safe mode"
+    from ref state RunGuidance
+    to ref state DegradedMode
+    condition "nav_integrity_lost"
+    call ref function FMC_ModeSW
+
+  def transition ContingencyTrigger
+    name "Contingency Trigger"
+    description "Fly-away/lost-link/breach condition triggers contingency handoff"
+    from ref state RunGuidance
+    to ref state ContingencyHandoff
+    condition "flyaway_detected OR link_lost OR breach_predicted"
+    call ref function FMC_ModeSW
+
+  def transition DegradedContingency
+    name "Degraded to Contingency"
+    description "Degraded mode escalates to contingency"
+    from ref state DegradedMode
+    to ref state ContingencyHandoff
+    condition "condition_unrecoverable"
+    call ref function FMC_ModeSW

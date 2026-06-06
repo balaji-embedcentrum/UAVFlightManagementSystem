@@ -1,0 +1,88 @@
+use block UAVFlightManagementSystem
+use block SEN_GNSSReceiver
+use block SEN_IMU
+use block SEN_AirDataSensor
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset SensorSuiteInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use featureset UAVFMSFeatures
+
+hdef block SensorSuite
+  name """Sensor Suite"""
+  description """
+    The sensor suite item of the UAV FMS, providing multi-constellation GNSS,
+    tactical-grade MEMS IMU, magnetometer, and pitot/static air-data measurements.
+    Acquires and conditions raw sensor signals and computes air-data quantities for
+    the navigation filter and the rest of the flight management system. Developed
+    to DO-254 DAL-B.
+  """
+  designrationale """
+    Hardware-only item that isolates all sensor front-ends from the navigation and
+    guidance compute items, ensuring clean electrical partitioning and independent
+    DO-254 development assurance. Multi-constellation GNSS and MEMS IMU redundancy
+    strategies are traded at this level; the air-data sensor is pitot/static with
+    an independent static port for altitude-source diversity.
+  """
+  owner """Sensors Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "sensors", "GNSS", "IMU", "air-data", "DO-254", "DAL-B"
+  provides ref signal GNSSData
+  provides ref signal IMUData
+  provides ref signal MagData
+  provides ref signal AirData
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block SEN_GNSSReceiver
+  decomposesto ref block SEN_IMU
+  decomposesto ref block SEN_AirDataSensor
+  implements ref function SensorAcquisition
+  implements ref function AirDataComputation
+  enables ref feature Navigation
+  derivedfrom ref requirement SYS_REQ_002
+
+  def characteristic GNSSPositionAccuracy
+    name """GNSS Position Accuracy"""
+    description """Horizontal position accuracy (CEP 50%) in nominal multi-constellation GNSS fix"""
+    chartype critical
+    unit """m"""
+    nominalvalue """1.5"""
+    upperlimit """3.0"""
+    lowerlimit """0.5"""
+    tolerance """0.2"""
+    controlmethod """Flight test against RTK truth reference"""
+    measuringequipment """RTK GNSS truth system"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-001"""
+
+  def characteristic IMUBiasStability
+    name """IMU Gyro Bias Stability"""
+    description """In-run gyroscope bias stability (Allan deviation at 1 s)"""
+    chartype critical
+    unit """deg/hr"""
+    nominalvalue """1.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.1"""
+    tolerance """0.2"""
+    controlmethod """Allan-variance analysis on bench test data"""
+    measuringequipment """Precision rate table + data logger"""
+    samplingplan """Acceptance test per unit"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-002"""
+
+  def characteristic AirspeedAccuracy
+    name """Airspeed Measurement Accuracy"""
+    description """Indicated airspeed accuracy over 10–80 m/s envelope"""
+    chartype significant
+    unit """m/s"""
+    nominalvalue """0.5"""
+    upperlimit """1.0"""
+    lowerlimit """0.1"""
+    tolerance """0.1"""
+    controlmethod """Wind-tunnel calibration and flight test"""
+    measuringequipment """Calibrated airspeed reference / wind tunnel"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-003"""

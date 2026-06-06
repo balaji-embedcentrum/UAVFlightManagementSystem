@@ -1,0 +1,67 @@
+use requirementset ContingencyManagementRequirements
+use block CM_TerminationUnit
+
+hdef requirementset CM_HardwareReqs
+  name "Contingency Management Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the contingency management flight termination unit, refining
+    the contingency management item requirements per DO-254 at DAL-B. Allocated to the
+    CM_TerminationUnit block. Covers the independent power path, command authentication
+    interface, and the physical termination output characteristics.
+  """
+  owner "Safety Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "contingency", "FTS", "hardware-requirements", "DO-254", "DAL-B"
+
+  def requirement CM_HWREQ_001
+    name "Independent Power Path"
+    description """
+      The CM_TerminationUnit SHALL be powered from a dedicated, isolated power rail separate
+      from the contingency software processor. The unit SHALL remain operational for a minimum
+      of 30 minutes following failure or disconnection of the primary avionics power bus,
+      using an onboard backup capacitor or battery.
+    """
+    rationale "Ensures termination capability survives a primary power failure, which could otherwise defeat the safety function."
+    verificationcriteria "Bench test: disconnect primary avionics power, verify FTS responds to a valid termination command for at least 30 minutes."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CM_REQ_003
+    allocatedto ref block CM_TerminationUnit
+
+  def requirement CM_HWREQ_002
+    name "Dedicated FTS Command Interface"
+    description """
+      The CM_TerminationUnit SHALL accept arm and termination commands only via a dedicated,
+      point-to-point RS-422 serial interface operating at 115200 baud. The interface SHALL
+      be electrically isolated from the main avionics data bus. The unit SHALL validate the
+      HMAC-SHA256 TerminationAuthToken in hardware or in a ROM-resident firmware module
+      before asserting the termination output.
+    """
+    rationale "Physical isolation of the command interface prevents the main software bus from inadvertently activating or suppressing termination."
+    verificationcriteria "Bench test: assert commands on the main bus and verify no response; transmit valid and invalid HMAC tokens on the dedicated interface and verify correct accept/reject behavior."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CM_REQ_004
+    allocatedto ref block CM_TerminationUnit
+
+  def requirement CM_HWREQ_003
+    name "Termination Output and Environmental Hardening"
+    description """
+      The CM_TerminationUnit SHALL drive a flight-termination output discrete (high-side switch,
+      28 VDC, 5 A) to cut propulsion and deploy the parachute/ballistic device within 50 ms of
+      a valid authenticated termination command. The unit SHALL meet DO-160G Category B
+      environmental, lightning (Level 3), and HIRF qualification for its installation zone.
+    """
+    rationale "Defines the physical output and qualification level to ensure reliable actuation in the target environment."
+    verificationcriteria "Bench timing test of output assertion; DO-160G qualification test reports."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CM_REQ_003
+    allocatedto ref block CM_TerminationUnit

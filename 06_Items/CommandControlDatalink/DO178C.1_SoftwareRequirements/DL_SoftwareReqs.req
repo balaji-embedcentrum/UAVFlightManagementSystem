@@ -1,0 +1,86 @@
+use requirementset CommandControlDatalinkRequirements
+use functionset DL_SoftwareFunctions
+use block DL_ProtocolStack
+
+hdef requirementset DL_SoftwareReqs
+  name "Datalink Protocol Stack Software Requirements (DO-178C)"
+  description """
+    Software high-level requirements for the datalink protocol stack, refining the
+    CommandControlDatalink item requirements per DO-178C at DAL-B. Allocated to the
+    DL_ProtocolStack software block.
+    """
+  owner "Datalink Software Team"
+  safetylevel SIL-3
+  level module
+  tags "datalink", "software-requirements", "DO-178C", "DAL-B", "C2", "telemetry"
+
+  def requirement DL_SWREQ_001
+    name "C2 Frame Authentication and Decryption"
+    description """
+      The software SHALL receive raw C2 uplink frames from the radio interface,
+      verify the HMAC-SHA256 authentication tag, reject frames with invalid MAC or
+      out-of-window sequence numbers, decrypt the accepted payload using AES-256-CTR,
+      and output the validated command on the C2Command interface within 50 ms of
+      frame receipt. The software SHALL count rejected frames and update the
+      DL_LinkMetrics signal accordingly.
+    """
+    rationale "Realizes the authenticated C2 uplink and provides the first line of defence against command injection."
+    verificationcriteria """
+      Requirements-based tests: valid frames pass in <= 50 ms; frames with corrupted
+      MAC, replayed sequence numbers, and incorrect encryption are all rejected with
+      zero false negatives across a 1e6-frame test sample. MC/DC coverage at DAL-B.
+    """
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CDL_REQ_001
+    implements ref function DL_AuthDecryptSW
+    allocatedto ref block DL_ProtocolStack
+
+  def requirement DL_SWREQ_002
+    name "Telemetry Frame Encoding and Transmission"
+    description """
+      The software SHALL sample VehicleHealth, navigation state, flight mode, and
+      link quality data, encode a telemetry downlink frame per the TelemetryDownlinkFrame
+      datatype, append an HMAC-SHA256 authentication tag, and pass the frame to the radio
+      interface for transmission at a minimum rate of 4 Hz. Frame latency from data
+      sample to radio interface hand-off SHALL not exceed 100 ms.
+    """
+    rationale "Realizes the authenticated telemetry downlink."
+    verificationcriteria """
+      Bench test: measured transmit rate >= 4 Hz over 10-minute soak; latency from
+      sample to hand-off measured by software timestamp <= 100 ms across temperature
+      range. Structural coverage at DAL-B.
+    """
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CDL_REQ_002
+    implements ref function DL_TelemetrySW
+    allocatedto ref block DL_ProtocolStack
+
+  def requirement DL_SWREQ_003
+    name "Link Quality Monitoring and Lost-Link Declaration"
+    description """
+      The software SHALL maintain a running frame-age counter reset on each valid
+      authenticated C2 frame. When the frame age exceeds the LostLinkTimeout parameter,
+      the software SHALL assert the LinkStatus signal with a lost-link indication within
+      100 ms. The software SHALL also compute a 1-second sliding-window frame error rate
+      and RSSI average and publish the LinkQualityMetrics composite to the DL_LinkMetrics
+      signal at 10 Hz.
+    """
+    rationale "Realizes the lost-link detection safety requirement and provides the link health visibility needed by the operator and the contingency system."
+    verificationcriteria """
+      HIL test: link severed; LinkStatus lost-link asserts within LostLinkTimeout + 100 ms
+      for all timeout parameter values. Fault injection of marginal RSSI verifies
+      DEGRADED state. MC/DC structural coverage at DAL-B.
+    """
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement CDL_REQ_003
+    implements ref function DL_LinkMonitorSW
+    allocatedto ref block DL_ProtocolStack

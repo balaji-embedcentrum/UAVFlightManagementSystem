@@ -1,0 +1,40 @@
+hdef jotx SafetyAssessmentReport
+
+  title "UAV FMS — Safety Assessment Report (ARP4761)"
+  icon "🛡️"
+  type root
+
+  def heading h_title
+    text "System Safety Assessment (SSA) — Summary"
+    level 1
+
+  def paragraph p_intro
+    text """Narrative companion to the ARP4761 work products: the FHA in [FunctionalHazardAssessment.haz](FunctionalHazardAssessment.haz), safety objectives in [SafetyObjectives.sgl](SafetyObjectives.sgl), mechanisms in [SafetyMechanisms.sam](SafetyMechanisms.sam), system FMEA in [UAVFMSSystemFMEA.flr](UAVFMSSystemFMEA.flr), and fault trees [FlyAway.fta](FlyAway.fta) / [LossOfContainment.fta](LossOfContainment.fta)."""
+
+  def properties p_meta
+    def prop pm1
+      key "Document ID"
+      value "UAVFMS-SSA-001"
+      type "text"
+    def prop pm2
+      key "Process"
+      value "ARP4761 (FHA / PSSA / SSA)"
+      type "text"
+    def prop pm3
+      key "Top DAL"
+      value "DAL-B (Hazardous)"
+      type "text"
+
+  def heading h_fc
+    text "Failure Conditions"
+    level 2
+
+  def paragraph p_fc
+    text """Fly-away, loss of containment, inadvertent termination, CFIT, and unsafe lost-link behavior are the FMS-level conditions. The dominant ground-risk conditions are fly-away and loss of containment."""
+
+  def heading h_arch
+    text "Architectural Mitigation"
+    level 2
+
+  def paragraph p_arch
+    text """Safety functions (geofencing, lost-link contingency, flight termination) are partitioned from mission execution; flight termination is independent and armed (preventing inadvertent activation). Loss of containment requires both a breach driver and a geofence-monitor failure (fault-tree AND gate). Navigation integrity monitoring bounds the error feeding guidance and containment."""

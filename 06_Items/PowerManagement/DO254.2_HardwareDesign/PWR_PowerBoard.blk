@@ -1,0 +1,155 @@
+use block PowerManagement
+use interfaceset PowerManagementInterfaces
+
+hdef block PWR_PowerBoard
+  name """Power Board"""
+  description """
+    The power-board hardware of the PowerManagement item, developed to DO-254 DAL-B.
+    Accepts dual 28 VDC feeds from the primary and backup vehicle power buses via an
+    ideal-diode MOSFET ORing circuit, conditions them through synchronous DC-DC converters
+    to regulated 3.3 V, 5 V, and 12 V avionics rails, provides a hold-up capacitor bank
+    for minimum 30 ms supply continuity on input loss, implements hardware brown-out
+    detection (threshold 18 V, latency 2 ms), and exposes a digital power-status interface
+    (I2C) and hardware discretes (PowerGood, PowerFault) to the FMC processor board.
+  """
+  owner "Power Team"
+  level component
+  safetylevel SIL-2
+  blocktype component
+  tags "hardware", "power-board", "28VDC", "DC-DC", "DO-254", "DAL-B", "battery", "hold-up", "brown-out", "DO-160"
+  needs ref signal BatteryVoltage
+  provides ref signal RegulatedRails
+  provides ref signal PowerGood
+  provides ref signal PowerFault
+  decomposedfrom ref block PowerManagement
+
+  def characteristic InputVoltageNominal
+    name """Nominal Input Voltage"""
+    description """Nominal 28 VDC input bus voltage per MIL-STD-704F / DO-160G Section 16"""
+    chartype critical
+    unit """V"""
+    nominalvalue """28.0"""
+    upperlimit """32.2"""
+    lowerlimit """16.0"""
+    tolerance """0.5"""
+    controlmethod """DC supply sweep on board-level bench test; DO-160G Section 16 power input tests"""
+    measuringequipment """Calibrated DC supply + 6.5-digit multimeter"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-001"""
+
+  def characteristic Rail3V3Accuracy
+    name """3.3 V Rail Accuracy"""
+    description """Output voltage accuracy of the 3.3 V regulated rail under full load and input range"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """0.0"""
+    upperlimit """2.0"""
+    lowerlimit """-2.0"""
+    tolerance """0.2"""
+    controlmethod """Load regulation and line regulation measurement at Vout sense point"""
+    measuringequipment """Electronic load + calibrated multimeter"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-002"""
+
+  def characteristic Rail5VAccuracy
+    name """5 V Rail Accuracy"""
+    description """Output voltage accuracy of the 5 V regulated rail under full load and input range"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """0.0"""
+    upperlimit """2.0"""
+    lowerlimit """-2.0"""
+    tolerance """0.2"""
+    controlmethod """Load regulation and line regulation measurement at Vout sense point"""
+    measuringequipment """Electronic load + calibrated multimeter"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-003"""
+
+  def characteristic Rail12VAccuracy
+    name """12 V Rail Accuracy"""
+    description """Output voltage accuracy of the 12 V regulated rail under full load and input range"""
+    chartype critical
+    unit """percent"""
+    nominalvalue """0.0"""
+    upperlimit """3.0"""
+    lowerlimit """-3.0"""
+    tolerance """0.3"""
+    controlmethod """Load regulation and line regulation measurement at Vout sense point"""
+    measuringequipment """Electronic load + calibrated multimeter"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-004"""
+
+  def characteristic HoldUpCapacitance
+    name """Hold-Up Capacitor Bank Capacitance"""
+    description """
+      Total effective capacitance of the bulk hold-up capacitor bank at the input to the
+      DC-DC stage, sized to sustain all regulated rails within tolerance for >= 30 ms at
+      maximum avionics load current following total input power loss from 28 V nominal.
+    """
+    chartype critical
+    unit """uF"""
+    nominalvalue """6800.0"""
+    upperlimit """15000.0"""
+    lowerlimit """4700.0"""
+    tolerance """500.0"""
+    controlmethod """Input kill test: remove supply at full load; measure hold-up duration on oscilloscope"""
+    measuringequipment """Oscilloscope + electronic load"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-005"""
+
+  def characteristic BrownOutThreshold
+    name """Brown-Out Detection Threshold"""
+    description """
+      Hardware comparator threshold voltage on the 28 VDC input bus below which the
+      PowerFault discrete is asserted, indicating a brown-out condition to the FMC.
+    """
+    chartype critical
+    unit """V"""
+    nominalvalue """18.0"""
+    upperlimit """19.5"""
+    lowerlimit """16.5"""
+    tolerance """0.25"""
+    controlmethod """Input voltage ramp-down test; measure threshold at PowerFault assertion"""
+    measuringequipment """Calibrated DC supply + oscilloscope"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-006"""
+
+  def characteristic SwitchoverTime
+    name """Primary-to-Backup Switchover Time"""
+    description """
+      Time from primary 28 VDC feed removal to backup feed fully conducting through the
+      MOSFET ORing circuit, measured as the interval during which output rail voltage
+      remains within tolerance (hold-up sustains the transient gap).
+    """
+    chartype critical
+    unit """ms"""
+    nominalvalue """1.0"""
+    upperlimit """2.0"""
+    lowerlimit """0.1"""
+    tolerance """0.1"""
+    controlmethod """Hot-swap test: remove primary supply; measure switchover interval at input ORing node"""
+    measuringequipment """Oscilloscope (500 MHz), current probe"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-PWR-HW-007"""
+
+  def characteristic PowerBoardMTBF
+    name """Power Board MTBF"""
+    description """Predicted mean time between failures of the power board per FIDES Part Stress method"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """65000.0"""
+    upperlimit """130000.0"""
+    lowerlimit """35000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction using FIDES 2009 / MIL-HDBK-217F component data"""
+    measuringequipment """Reliability prediction software"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-PWR-HW-008"""

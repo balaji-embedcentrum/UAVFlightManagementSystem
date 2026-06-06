@@ -1,0 +1,79 @@
+use block SensorSuite
+use interfaceset SensorSuiteInterfaces
+
+hdef block SEN_GNSSReceiver
+  name """GNSS Receiver"""
+  description """
+    Multi-constellation GNSS receiver sub-block of the sensor suite. Tracks GPS L1/L2C
+    and Galileo E1/E5a (with GLONASS/BeiDou capability) via a patch antenna and RF
+    front-end, computes position/velocity/time (PVT) solutions, and provides RAIM
+    integrity protection levels. Developed to DO-254 DAL-B.
+  """
+  owner """Sensors Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "GNSS", "multi-constellation", "RAIM", "DO-254"
+  needs ref signal GNSSAntennaFeed
+  provides ref signal GNSSData
+  decomposedfrom ref block SensorSuite
+
+  def characteristic TrackingChannels
+    name """GNSS Tracking Channels"""
+    description """Number of simultaneous satellite tracking channels across all constellations"""
+    chartype significant
+    unit """channels"""
+    nominalvalue """72.0"""
+    upperlimit """120.0"""
+    lowerlimit """48.0"""
+    tolerance """0.0"""
+    controlmethod """Receiver firmware channel status log"""
+    measuringequipment """GNSS signal simulator"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-GNSS-001"""
+
+  def characteristic GNSSPositionNoise
+    name """GNSS PVT Position Noise"""
+    description """Single-epoch horizontal position noise (1-sigma) in open sky"""
+    chartype critical
+    unit """m"""
+    nominalvalue """0.8"""
+    upperlimit """1.5"""
+    lowerlimit """0.3"""
+    tolerance """0.1"""
+    controlmethod """Static sky-view test at survey-grade benchmark"""
+    measuringequipment """Survey benchmark / RTK reference"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-GNSS-002"""
+
+  def characteristic GNSSUpdateRate
+    name """PVT Output Rate"""
+    description """GNSS PVT solution output rate"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """10.0"""
+    upperlimit """25.0"""
+    lowerlimit """5.0"""
+    tolerance """0.5"""
+    controlmethod """Timestamped PVT log verification"""
+    measuringequipment """Logic analyzer / serial bus monitor"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-GNSS-003"""
+
+  def characteristic ReceiverMTBF
+    name """Receiver MTBF"""
+    description """Predicted mean time between failures of the GNSS receiver board"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """50000.0"""
+    upperlimit """100000.0"""
+    lowerlimit """25000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-SEN-GNSS-004"""

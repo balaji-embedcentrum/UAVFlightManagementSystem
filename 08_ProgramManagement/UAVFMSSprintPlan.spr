@@ -1,0 +1,75 @@
+use agentset UAVFMSAgents
+
+hdef sprint UAVFMSSprintPlan
+  name "UAV FMS MBSE — Sprint Plan (Summary)"
+  description "Brief sprint snapshot for the UAV FMS digital twin. Not a live backlog; the structured model is the source of truth."
+  owner "Program Manager"
+  startdate "2026-06-01"
+  enddate "2026-07-20"
+  comment "Single summary sprint covering the MBSE model baseline."
+
+  def epic SafetyBaseline
+    name "Safety Assessment Baseline"
+    description "FHA, objectives, mechanisms, FMEA, and fault trees."
+    assignedto ref agent SafetyEngineer
+    issuestatus done
+    priority critical
+
+    def story FHAandObjectives
+      name "FHA and Safety Objectives"
+      assignedto ref agent SafetyEngineer
+      issuestatus done
+      priority high
+      points 13
+
+      def task AuthorFHA
+        name "Author the FHA"
+        assignedto ref agent SafetyEngineer
+        issuestatus done
+        priority high
+        points 5
+        outputfile "05_ARP4761_SafetyAssessment/FunctionalHazardAssessment.haz"
+
+  def epic SystemBaseline
+    name "System Architecture Baseline"
+    description "System requirements, functions, block, and interfaces."
+    assignedto ref agent ChiefEngineer
+    issuestatus done
+    priority high
+
+    def story SystemArchitecture
+      name "System Architecture"
+      assignedto ref agent GNCEngineer
+      issuestatus done
+      priority high
+      points 13
+
+      def task AuthorSystemBlock
+        name "Author the system block"
+        assignedto ref agent ChiefEngineer
+        issuestatus done
+        priority high
+        points 5
+        outputfile "04_ARP4754A_SystemArchitecture/UAVFlightManagementSystem.blk"
+
+  def epic VerificationBaseline
+    name "Verification Baseline"
+    description "System and software verification suites."
+    assignedto ref agent VerificationEngineer
+    issuestatus inprogress
+    priority high
+
+    def story SystemTests
+      name "System Qualification Tests"
+      assignedto ref agent VerificationEngineer
+      issuestatus inprogress
+      priority high
+      points 8
+
+      def task AuthorSystemTests
+        name "Author the system test suite"
+        assignedto ref agent VerificationEngineer
+        issuestatus done
+        priority high
+        points 5
+        outputfile "07_Verification/SystemQualification/UAVFMSSystemTests.tst"

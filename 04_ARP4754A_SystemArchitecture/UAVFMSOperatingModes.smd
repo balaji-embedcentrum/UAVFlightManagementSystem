@@ -1,0 +1,91 @@
+use functionset UAVFMSSystemFunctions
+use block FlightManagementComputer
+
+hdef statemachine UAVFMSOperatingModes
+  name "UAV FMS Operating Modes"
+  description """
+    Flight-mode state machine for the UAV FMS: ground/standby, automatic mission, return-to-
+    launch and loiter contingencies, autoland, and the terminal flight-termination state.
+    """
+  owner "FMS Team"
+  safetylevel SIL-3
+  status approved
+  allocatedto ref block FlightManagementComputer
+  implements ref function ModeManagement
+
+  def state GroundStandby
+    name "Ground / Standby"
+    description "On ground, armed and ready; BIT complete; awaiting launch"
+    owner "FMS Team"
+    status implemented
+    initialstate true
+
+  def state AutoMission
+    name "Automatic Mission"
+    description "Executing the flight plan under guidance and autopilot control"
+    owner "FMS Team"
+    status implemented
+
+  def state ReturnToLaunch
+    name "Return to Launch"
+    description "Lost-link or commanded RTL contingency; navigating back to the launch point"
+    owner "Safety Team"
+    status implemented
+
+  def state Loiter
+    name "Loiter / Hold"
+    description "Holding at a safe location pending operator action or link recovery"
+    owner "Safety Team"
+    status implemented
+
+  def state AutoLand
+    name "Autoland"
+    description "Automatic landing at a designated site"
+    owner "FMS Team"
+    status implemented
+
+  def state Terminated
+    name "Flight Terminated"
+    description "Flight termination active; aircraft descending within the safe area"
+    owner "Safety Team"
+    status implemented
+    endstate true
+
+  def transition Launch
+    name "Launch"
+    description "Operator commands launch; mission begins"
+    from ref state GroundStandby
+    to ref state AutoMission
+    condition "armed AND bit_passed AND launch_commanded"
+    call ref function FlightPlanManagement
+
+  def transition LostLinkRTL
+    name "Lost-Link RTL"
+    description "C2 lost beyond timeout; execute RTL contingency"
+    from ref state AutoMission
+    to ref state ReturnToLaunch
+    condition "link_lost AND timeout_elapsed"
+    call ref function ContingencyHandling
+
+  def transition LoiterOnArrival
+    name "Loiter on Arrival"
+    description "Reached launch area; loiter pending recovery"
+    from ref state ReturnToLaunch
+    to ref state Loiter
+    condition "at_launch_area"
+
+  def transition CommandLand
+    name "Command Land"
+    description "Operator or contingency commands autoland"
+    from ref state Loiter
+    to ref state AutoLand
+    condition "land_commanded OR low_energy"
+    call ref function GuidanceLaw
+
+  def transition GeofenceTerminate
+    name "Geofence / Range-Safety Termination"
+    description "Uncontainable breach or range-safety command triggers termination"
+    from ref state AutoMission
+    to ref state Terminated
+    condition "uncontainable_breach OR termination_commanded"
+    call ref function FlightTerminationControl

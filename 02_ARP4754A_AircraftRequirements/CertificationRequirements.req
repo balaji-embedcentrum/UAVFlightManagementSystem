@@ -1,0 +1,81 @@
+hdef requirementset CertificationRequirements
+  name "Certification Requirements — UAV Flight Management System"
+  description """
+    Certification, standards, and airworthiness requirements applicable to the UAV FMS.
+    System requirements that exist to satisfy a regulation refine the corresponding
+    requirement here.
+    """
+  owner "Airworthiness Office"
+  tags "certification", "compliance", "DO-178C", "ARP4761", "STANAG-4671"
+  safetylevel SIL-3
+  level product
+
+  def requirement CERT_REQ_001
+    name "STANAG 4671 / Airworthiness"
+    description "The FMS SHALL support UAS airworthiness compliance (e.g. STANAG 4671 / applicable national UAS airworthiness code)."
+    rationale "Airworthiness certification basis for the UAS."
+    verificationcriteria "Compliance evidence mapped to the applicable airworthiness paragraphs."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_002
+    name "ARP4754A Development Assurance"
+    description "The FMS SHALL be developed under an ARP4754A development assurance process."
+    rationale "Recognized means of compliance for development assurance."
+    verificationcriteria "ARP4754A plans and work products delivered."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_003
+    name "ARP4761 Safety Assessment"
+    description "The FMS safety assessment SHALL follow ARP4761 (FHA, PSSA, SSA) with fault tree analysis meeting the allocated budgets."
+    rationale "Recognized means of compliance for the safety assessment."
+    verificationcriteria "FHA, PSSA, SSA, and FTA delivered; budgets met."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_004
+    name "DO-178C Software DAL-B"
+    description "FMS software SHALL be developed to DO-178C at the allocated DAL (DAL-B for tactical/MALE)."
+    rationale "Software certification standard."
+    verificationcriteria "DO-178C software life-cycle data at the required DAL."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_005
+    name "DO-254 Hardware DAL-B"
+    description "FMS complex electronic hardware SHALL be developed to DO-254 at the allocated DAL."
+    rationale "Hardware certification standard."
+    verificationcriteria "DO-254 hardware life-cycle data at the required DAL."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_006
+    name "DO-365 Detect and Avoid"
+    description "Airspace-integrated variants SHALL meet DO-365 detect-and-avoid requirements."
+    rationale "Required for integration into shared airspace."
+    verificationcriteria "DAA performance evidence per DO-365."
+    reqtype compliance
+    status approved
+    safetylevel SIL-3
+    level product
+
+  def requirement CERT_REQ_007
+    name "DO-160G Environmental"
+    description "The FMS SHALL be qualified to DO-160G for its environmental categories."
+    rationale "Environmental qualification for airborne equipment."
+    verificationcriteria "DO-160G qualification reports."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level product

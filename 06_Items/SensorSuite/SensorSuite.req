@@ -1,0 +1,66 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block SensorSuite
+
+hdef requirementset SensorSuiteRequirements
+  name "Sensor Suite Requirements"
+  description """
+    Item-level requirements for the sensor suite, refining the UAV FMS system
+    navigation requirements and allocated to the sensor suite hardware item.
+    Further refined by DO-254 hardware requirements for each sub-block.
+    """
+  owner "Sensors Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "sensors", "item-requirements", "DO-254", "DAL-B"
+
+  def requirement SEN_REQ_001
+    name "Multi-Constellation GNSS Acquisition"
+    description "The sensor suite SHALL acquire and output GNSS position, velocity, and time from at least two constellations (GPS and one of GLONASS/Galileo/BeiDou) at a minimum output rate of 5 Hz."
+    rationale "Refines the system navigation state estimation requirement; multi-constellation diversity improves availability and mitigates single-constellation outage."
+    verificationcriteria "Bench and flight test confirming dual-constellation fix and output rate."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function SensorAcquisition
+    allocatedto ref block SensorSuite
+
+  def requirement SEN_REQ_002
+    name "IMU Data Acquisition"
+    description "The sensor suite SHALL acquire and output 3-axis acceleration and 3-axis angular-rate data at a minimum output rate of 100 Hz with gyroscope bias stability not exceeding 5 deg/hr."
+    rationale "Refines navigation state estimation; IMU rate and bias stability bound the navigation covariance between GNSS updates."
+    verificationcriteria "Allan-variance and output-rate verification on bench."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function SensorAcquisition
+    allocatedto ref block SensorSuite
+
+  def requirement SEN_REQ_003
+    name "Air Data Computation"
+    description "The sensor suite SHALL compute indicated airspeed, barometric altitude, and vertical speed from pitot-static sensors with airspeed accuracy within 1 m/s over the 10–80 m/s envelope."
+    rationale "Refines navigation state estimation; air-data provides an independent altitude source and airspeed input to the guidance law."
+    verificationcriteria "Wind-tunnel calibration and flight-test comparison to calibrated reference."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function AirDataComputation
+    allocatedto ref block SensorSuite
+
+  def requirement SEN_REQ_004
+    name "Sensor Environmental Qualification"
+    description "All sensor sub-blocks SHALL meet the environmental requirements of DO-160G for temperature, vibration, humidity, and EMI/HIRF applicable to the UAV installation."
+    rationale "Ensures hardware integrity under airborne environmental conditions consistent with DO-254 DAL-B assurance."
+    verificationcriteria "DO-160G test reports for each sub-block."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    allocatedto ref block SensorSuite

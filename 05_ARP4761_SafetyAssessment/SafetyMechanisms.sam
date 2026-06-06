@@ -1,0 +1,141 @@
+use requirementset UAVFMSSystemRequirements
+use hazardanalysis FunctionalHazardAssessment
+use functionset UAVFMSSystemFunctions
+use failureset FlightManagementComputerFailures
+use failureset NavigationFilterFailures
+use failureset CommandControlDatalinkFailures
+use failureset ContingencyManagementFailures
+use testset UAVFMSSystemTests
+
+hdef safetymechanismset UAVFMSSafetyMechanisms
+  name "UAV FMS Safety Mechanisms"
+  description """
+    Safety mechanisms realizing the UAV FMS safety objectives per ARP4761 / DO-178C. Centered
+    on flight-mode monitoring, geofencing, navigation integrity, lost-link contingency, and
+    an independent, armed flight termination.
+    """
+  owner "Safety Assessment Team"
+  tags "ARP4761", "safety-mechanisms", "UAS", "DAL-B"
+  iso26262part "ARP4761 / DO-178C Safety Mechanisms"
+  safetylevel SIL-3
+
+  def safetymechanism SM_FlyAwayMonitor
+    name "Flight-Path / Fly-Away Monitor"
+    description "Monitors guidance output and mode logic against expected behavior to detect and inhibit fly-away."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "100ms"
+    reactiontime "400ms"
+    satisfies ref requirement SYS_REQ_007
+    satisfies ref requirement SYS_REQ_009
+    mitigates ref hazard H01_FlyAway
+    allocatedto ref block FlightManagementComputer
+    implementedby ref function ModeManagement
+    detects ref failuremode FM_FMC_GuidanceError
+    verifiedby ref testcase TC_SYS_001
+
+  def safetymechanism SM_Geofence
+    name "Geofence Containment Monitor"
+    description "Monitors position vs the containment boundary and triggers breach-prevention before the boundary is crossed."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "200ms"
+    reactiontime "300ms"
+    satisfies ref requirement SYS_REQ_004
+    mitigates ref hazard H02_ContainmentLoss
+    allocatedto ref block ContingencyManagement
+    implementedby ref function GeofenceMonitoring
+    detects ref failuremode FM_CM_GeofenceFault
+    verifiedby ref testcase TC_SYS_002
+
+  def safetymechanism SM_FlightTermination
+    name "Independent Flight Termination"
+    description "Independent termination path that brings the aircraft down within the safe area on uncontainable condition or valid command."
+    mechanismtype degradation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "50ms"
+    reactiontime "300ms"
+    satisfies ref requirement SYS_REQ_006
+    mitigates ref hazard H02_ContainmentLoss
+    allocatedto ref block ContingencyManagement
+    implementedby ref function FlightTerminationControl
+    verifiedby ref testcase TC_SYS_003
+
+  def safetymechanism SM_TerminationArming
+    name "Termination Arming and Authentication"
+    description "Arming logic and command authentication that prevent inadvertent flight termination."
+    mechanismtype validation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99.9%"
+    detectiontime "10ms"
+    reactiontime "20ms"
+    satisfies ref requirement SYS_REQ_008
+    mitigates ref hazard H03_InadvertentTermination
+    allocatedto ref block ContingencyManagement
+    implementedby ref function FlightTerminationControl
+    detects ref failuremode FM_CM_FalseTermination
+    verifiedby ref testcase TC_SYS_004
+
+  def safetymechanism SM_NavIntegrity
+    name "Navigation Integrity Monitor"
+    description "Bounds navigation error and triggers a safe degraded mode when integrity is lost."
+    mechanismtype monitoring
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "200ms"
+    reactiontime "800ms"
+    satisfies ref requirement SYS_REQ_002
+    satisfies ref requirement SYS_REQ_003
+    mitigates ref hazard H04_CFIT
+    allocatedto ref block NavigationFilter
+    implementedby ref function NavigationEstimation
+    detects ref failuremode FM_NAV_EstimateDivergence
+    verifiedby ref testcase TC_SYS_005
+
+  def safetymechanism SM_LostLinkContingency
+    name "Lost-Link Contingency"
+    description "Detects C2 loss and executes the configured safe contingency within the timeout."
+    mechanismtype degradation
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "5000ms"
+    reactiontime "5000ms"
+    satisfies ref requirement SYS_REQ_005
+    mitigates ref hazard H05_LostLinkUnsafe
+    allocatedto ref block ContingencyManagement
+    implementedby ref function ContingencyHandling
+    detects ref failuremode FM_DL_LinkLoss
+    verifiedby ref testcase TC_SYS_006
+
+  def safetymechanism SM_DatalinkIntegrity
+    name "Datalink Integrity Check"
+    description "Authenticates and integrity-checks C2 commands to reject corrupted/spoofed commands."
+    mechanismtype diagnostic
+    safetylevel SIL-3
+    safetymechanismeffectiveness "99%"
+    detectiontime "50ms"
+    reactiontime "100ms"
+    satisfies ref requirement SYS_REQ_010
+    mitigates ref hazard H01_FlyAway
+    allocatedto ref block CommandControlDatalink
+    implementedby ref function DatalinkManagement
+    detects ref failuremode FM_DL_CommandCorruption
+    verifiedby ref testcase TC_SYS_007
+
+  def safetymechanism SM_BIT
+    name "Built-In Test"
+    description "Power-up and continuous BIT achieving the allocated diagnostic coverage."
+    mechanismtype diagnostic
+    safetylevel SIL-2
+    safetymechanismeffectiveness "95%"
+    detectiontime "100ms"
+    reactiontime "200ms"
+    satisfies ref requirement SYS_REQ_012
+    mitigates ref hazard H04_CFIT
+    allocatedto ref block FlightManagementComputer
+    implementedby ref function HealthMonitoring
+    detects ref failuremode FM_FMC_ProcessorFault
+    verifiedby ref testcase TC_SYS_008

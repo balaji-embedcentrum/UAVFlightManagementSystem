@@ -1,0 +1,97 @@
+use block SensorSuite
+use interfaceset SensorSuiteInterfaces
+
+hdef block SEN_AirDataSensor
+  name """Air Data Sensor (Pitot/Static)"""
+  description """
+    Pitot/static air-data sensor sub-block of the sensor suite. A piezoresistive
+    differential-pressure transducer on the pitot line and an absolute-pressure
+    transducer on the static port are signal-conditioned and digitised on-board.
+    Computed outputs are indicated airspeed, barometric altitude, and vertical speed.
+    A separate independent static port provides altitude-source diversity for the
+    navigation filter. Developed to DO-254 DAL-B.
+  """
+  owner """Sensors Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "air-data", "pitot", "static", "airspeed", "altitude", "DO-254"
+  needs ref signal PitotStaticPneumatic
+  provides ref signal AirData
+  provides ref signal AirDataComputedOutput
+  decomposedfrom ref block SensorSuite
+
+  def characteristic AirspeedRange
+    name """Airspeed Measurement Range"""
+    description """Operational indicated airspeed measurement range"""
+    chartype critical
+    unit """m/s"""
+    nominalvalue """40.0"""
+    upperlimit """80.0"""
+    lowerlimit """10.0"""
+    tolerance """1.0"""
+    controlmethod """Wind-tunnel calibration across range"""
+    measuringequipment """Calibrated wind tunnel with reference Pitot"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-ADS-001"""
+
+  def characteristic AirspeedAccuracy
+    name """Indicated Airspeed Accuracy"""
+    description """Indicated airspeed measurement accuracy (1-sigma) over full operational range"""
+    chartype critical
+    unit """m/s"""
+    nominalvalue """0.3"""
+    upperlimit """1.0"""
+    lowerlimit """0.1"""
+    tolerance """0.05"""
+    controlmethod """Calibrated pressure reference in lab; wind-tunnel flight correlation"""
+    measuringequipment """Precision pressure calibrator / wind tunnel"""
+    samplingplan """Acceptance test per unit"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-ADS-002"""
+
+  def characteristic AltitudeResolution
+    name """Barometric Altitude Resolution"""
+    description """Barometric altitude digital output resolution"""
+    chartype significant
+    unit """m"""
+    nominalvalue """0.3"""
+    upperlimit """1.0"""
+    lowerlimit """0.1"""
+    tolerance """0.05"""
+    controlmethod """Static pressure-chamber step test"""
+    measuringequipment """Precision pressure chamber + reference altimeter"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-ADS-003"""
+
+  def characteristic AirDataUpdateRate
+    name """Air Data Output Update Rate"""
+    description """Rate at which computed airspeed, altitude, and VSI are output"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """20.0"""
+    tolerance """1.0"""
+    controlmethod """Timestamped output frame count"""
+    measuringequipment """Logic analyzer / serial bus monitor"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-ADS-004"""
+
+  def characteristic AirDataSensorMTBF
+    name """Air Data Sensor MTBF"""
+    description """Predicted mean time between failures of the air data sensor assembly"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """60000.0"""
+    upperlimit """120000.0"""
+    lowerlimit """30000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-SEN-ADS-005"""

@@ -1,0 +1,58 @@
+use requirementset UAVFMSSystemRequirements
+use failureset UAVFMSSystemFailures
+use safetygoalset UAVFMSSafetyObjectives
+
+hdef dashboard SafetyAssessmentDashboard
+  name "UAV FMS Safety Assessment Dashboard — ARP4761"
+  description """
+    Safety-assessment dashboard for the UAV FMS. Tracks SIL/DAL requirement coverage, safety
+    objectives, and system-level FMEA metrics.
+    """
+  owner "Safety Assessment Team"
+  version "1.0"
+  grid 4x3
+
+  def metric SIL3_Count
+    name "SIL-3 (DAL-B) Requirements"
+    type count
+    source requirementset UAVFMSSystemRequirements
+    where safetylevel = SIL-3
+
+  def metric SIL2_Count
+    name "SIL-2 (DAL-C) Requirements"
+    type count
+    source requirementset UAVFMSSystemRequirements
+    where safetylevel = SIL-2
+
+  def metric ObjectiveCount
+    name "Safety Objectives"
+    type count
+    source safetygoalset UAVFMSSafetyObjectives
+
+  def metric SystemFailureModes
+    name "System Failure Modes"
+    type count
+    source failureset UAVFMSSystemFailures
+
+  def metric MaxSeverity
+    name "Max Severity"
+    type max
+    property severity
+    source failureset UAVFMSSystemFailures
+
+  def chart SeverityDistribution
+    name "System FMEA Severity Distribution"
+    type bar
+    xaxis "Severity"
+    yaxis "Failure Modes"
+    span 1x2
+    source failureset UAVFMSSystemFailures
+    groupby severity
+
+  def table ObjectiveTable
+    name "Safety Objectives and SIL"
+    description "Safety objectives with SIL classification"
+    span 1x2
+    source safetygoalset UAVFMSSafetyObjectives
+    orderby identifier asc
+    columns identifier, name, safetylevel

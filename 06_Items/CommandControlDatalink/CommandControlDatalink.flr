@@ -1,0 +1,77 @@
+use functionset UAVFMSSystemFunctions
+use requirementset CommandControlDatalinkRequirements
+use failureset UAVFMSSystemFailures
+use block CommandControlDatalink
+use testset UAVFMSSystemTests
+
+hdef failureset CommandControlDatalinkFailures
+  name "Command and Control Datalink FMEA"
+  description """
+    FMEA for the command-and-control datalink item. Covers loss of C2 uplink and
+    corruption/injection of command frames, and their propagation to the system-level
+    lost-link and fly-away failure conditions.
+    """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block CommandControlDatalink
+  propagateto ref failureset UAVFMSSystemFailures
+  tags "FMEA", "datalink", "C2", "DAL-B"
+
+  def failuremode FM_DL_LinkLoss
+    name "C2 Link Loss"
+    description """
+      Complete loss of the C2 uplink: no valid authenticated frames received for a
+      period exceeding the LostLinkTimeout threshold. Causes include RF path
+      obstruction, radio hardware failure, ground station failure, or jamming.
+      The DL_ProtocolStack detects the loss via frame-age monitoring and asserts
+      the LinkStatus lost-link indication; the ContingencyHandling function then
+      executes the pre-programmed safe contingency.
+    """
+    owner "Reliability Engineering"
+    failurerate 1.0e-5
+    severity 9
+    occurrence 3
+    detectability 2
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 5000
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_LostLinkUnsafe within 5100
+    detectedby ref function DatalinkManagement within 100
+    mitigatedby ref function ContingencyHandling within 5000
+    testedby ref testcase TC_SYS_007
+    derivedfrom ref requirement CDL_REQ_003
+    allocatedto ref block CommandControlDatalink
+
+  def failuremode FM_DL_CommandCorruption
+    name "C2 Command Frame Corruption or Injection"
+    description """
+      Reception of a C2 frame with a corrupted payload (bit errors) or a spoofed /
+      replayed frame with invalid authentication. If the authentication check fails
+      to detect the corruption (residual undetected error probability per frame
+      < 1e-9 with HMAC-SHA256), a malformed or injected command could reach the FMC
+      and cause an uncommanded manoeuvre or mode change, potentially resulting in a
+      fly-away. Mitigated by the HMAC authentication, sequence-number replay check,
+      and the FMC mode-management fly-away monitor.
+    """
+    owner "Reliability Engineering"
+    failurerate 5.0e-7
+    severity 10
+    occurrence 2
+    detectability 2
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 50
+    faulttolerancetime 500
+    propagationdelay 50
+    recoverytime 0
+    effects ref failuremode FM_SYS_FlyAway within 100
+    detectedby ref function DatalinkManagement within 50
+    mitigatedby ref function ContingencyHandling within 400
+    testedby ref testcase TC_SYS_007
+    derivedfrom ref requirement CDL_REQ_001
+    allocatedto ref block CommandControlDatalink

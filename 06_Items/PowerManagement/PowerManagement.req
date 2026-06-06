@@ -1,0 +1,86 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block PowerManagement
+
+hdef requirementset PowerManagementRequirements
+  name "Power Management Requirements"
+  description """
+    Item-level requirements for the avionics power management item, refining the UAV FMS
+    system power-integrity requirement and allocated to the PowerManagement block. Further
+    refined by DO-254 hardware requirements allocated to PWR_PowerBoard.
+  """
+  owner "Power Team"
+  safetylevel SIL-2
+  level subsystem
+  tags "power", "item-requirements", "DO-254", "DAL-B", "28VDC"
+
+  def requirement PWR_REQ_001
+    name "Regulated Rail Output"
+    description """
+      The PowerManagement item SHALL provide regulated DC power rails (3.3 V, 5 V, 12 V)
+      within the tolerances defined in PowerManagementInterfaces to all avionics consumers
+      under full load and across the qualified input voltage range (16 V to 32.2 V, 28 VDC
+      nominal).
+    """
+    rationale "Stable regulated rails are the foundation of all avionics functions."
+    verificationcriteria "Bench measurement of output rails under min/max load and min/max input; DO-160G Section 16 power tests."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_014
+    implements ref function PowerSystemManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_002
+    name "Redundant Power Feed with Automatic Switchover"
+    description """
+      The PowerManagement item SHALL accept two independent 28 VDC input feeds (primary bus
+      and backup bus) and SHALL automatically transfer to the backup feed within 5 ms of
+      primary-feed failure without interruption of regulated rail output.
+    """
+    rationale "Single-feed failure shall not cause loss of avionics power (safety requirement)."
+    verificationcriteria "Primary-feed removal test; measure switchover transient and rail continuity."
+    reqtype safety
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_014
+    implements ref function PowerSystemManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_003
+    name "Brown-Out Detection and Hold-Up"
+    description """
+      The PowerManagement item SHALL detect a brown-out condition (input voltage below 18 V)
+      within 2 ms and assert the PowerFault discrete to the FMC. The hold-up capacitor bank
+      SHALL maintain regulated rail voltages within specification for at least 30 ms after
+      total loss of all input power, allowing an orderly FMC shutdown sequence.
+    """
+    rationale "Provides the FMC sufficient time to log faults and command a safe state before power collapse."
+    verificationcriteria "Input voltage step-down to 14 V; measure fault assertion latency and hold-up duration."
+    reqtype safety
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_014
+    implements ref function PowerSystemManagement
+    allocatedto ref block PowerManagement
+
+  def requirement PWR_REQ_004
+    name "Power Status Reporting"
+    description """
+      The PowerManagement item SHALL provide a digital PowerStatus signal to the FMS
+      health monitor reporting power-good state, input voltage (battery level), current draw,
+      and any active fault code (over-voltage, under-voltage, over-current, thermal fault)
+      at a minimum update rate of 10 Hz.
+    """
+    rationale "Enables the FMC health monitor to detect and log power anomalies and initiate contingency."
+    verificationcriteria "Signal capture and content validation; fault injection confirms fault-code reporting."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_014
+    implements ref function PowerSystemManagement
+    allocatedto ref block PowerManagement

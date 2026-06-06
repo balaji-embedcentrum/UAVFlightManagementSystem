@@ -1,0 +1,73 @@
+use functionset UAVFMSSystemFunctions
+use requirementset ServoActuatorInterfaceRequirements
+use failureset UAVFMSSystemFailures
+use block ServoActuatorInterface
+use testset UAVFMSSystemTests
+
+hdef failureset ServoActuatorInterfaceFailures
+  name "Servo Actuator Interface FMEA"
+  description """
+    FMEA for the servo actuator interface. Covers hardware output-stuck and output-runaway
+    failure modes affecting the servo and ESC drive circuits, and their propagation to the
+    system-level fly-away failure condition. Both failure modes are detectable by the
+    on-board output-monitoring function and are mitigated by the hardware fail-safe path
+    and contingency handling.
+  """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block ServoActuatorInterface
+  propagateto ref failureset UAVFMSSystemFailures
+  tags "FMEA", "servo", "ESC", "actuator", "DAL-B"
+
+  def failuremode FM_ACT_OutputStuck
+    name "Actuator Output Stuck"
+    description """
+      A control-surface servo or ESC channel output becomes stuck at its last commanded
+      position due to a driver hardware latch-up, output-stage short, or PWM-generator
+      fault, preventing further control authority on the affected axis.
+    """
+    owner "Reliability Engineering"
+    failurerate 4.0e-6
+    severity 8
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 20
+    recoverytime 0
+    effects ref failuremode FM_SYS_FlyAway within 20
+    detectedby ref function HealthMonitoring within 100
+    mitigatedby ref function ContingencyHandling within 400
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement ACT_REQ_003
+    allocatedto ref block ServoActuatorInterface
+
+  def failuremode FM_ACT_OutputRunaway
+    name "Actuator Output Runaway"
+    description """
+      A control-surface servo or ESC channel output drives continuously toward its
+      mechanical limit due to a comparator fault, feedback-signal loss, or driver
+      hardware failure, causing uncontrolled deflection and potential loss of vehicle
+      control.
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-6
+    severity 9
+    occurrence 2
+    detectability 2
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 100
+    faulttolerancetime 500
+    propagationdelay 20
+    recoverytime 0
+    effects ref failuremode FM_SYS_FlyAway within 20
+    detectedby ref function HealthMonitoring within 100
+    mitigatedby ref function ContingencyHandling within 400
+    testedby ref testcase TC_SYS_001
+    derivedfrom ref requirement ACT_REQ_003
+    allocatedto ref block ServoActuatorInterface

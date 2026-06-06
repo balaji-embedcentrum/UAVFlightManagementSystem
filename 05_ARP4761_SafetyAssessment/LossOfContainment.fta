@@ -1,0 +1,33 @@
+use failureset UAVFMSSystemFailures
+use failureset ContingencyManagementFailures
+use failureset NavigationFilterFailures
+use failureset SensorSuiteFailures
+
+hdef faulttree LossOfContainmentFTA
+  name "Loss of Containment Fault Tree"
+  description """
+    Fault tree for the top event 'Loss of Containment'. Loss requires a containment-monitor
+    failure AND a driving error (geofence logic fault or navigation error), since either the
+    geofence catches the approach or termination contains the breach.
+    """
+  owner "Safety Assessment Team"
+  safetylevel SIL-3
+  tags "FTA", "containment", "DAL-B"
+  topevent ref failuremode FM_SYS_ContainmentLoss
+
+  def gate TopAND
+    name "Uncontained Breach"
+    description "A driving error AND failure of the containment barrier"
+    gatetype and
+    input ref gate BreachDriver
+    input ref failuremode FM_CM_GeofenceFault
+    output ref failuremode FM_SYS_ContainmentLoss
+
+  def gate BreachDriver
+    name "Breach Driver"
+    description "A condition that drives the aircraft toward the boundary"
+    gatetype or
+    input ref failuremode FM_NAV_EstimateDivergence
+    input ref failuremode FM_NAV_SensorFusionFault
+    input ref failuremode FM_SEN_GNSSLoss
+    output ref gate TopAND

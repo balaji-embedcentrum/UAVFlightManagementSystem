@@ -1,0 +1,76 @@
+use block UAVFlightManagementSystem
+use block NAV_FilterSoftware
+use block NAV_ProcessorModule
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset NavigationFilterInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use featureset UAVFMSFeatures
+
+hdef block NavigationFilter
+  name """Navigation Filter (GNSS/INS EKF)"""
+  description """
+    The navigation filter item implements the GNSS/INS sensor-fusion extended Kalman filter
+    (EKF) that estimates vehicle position, velocity, and attitude (PVA) in real time. It
+    fuses GNSS pseudorange/Doppler measurements with IMU strapdown mechanisation and
+    air-data aiding at up to 400 Hz, and provides integrity monitoring (RAIM/FDE) to bound
+    the position uncertainty feeding guidance and containment. Decomposes into the filter
+    software (DO-178C DAL-B) and the navigation processor module (DO-254 DAL-B).
+  """
+  designrationale """
+    A loosely-coupled GNSS/INS EKF is selected: GNSS position/velocity solutions are
+    ingested as observations rather than raw pseudoranges, which isolates the filter from
+    GNSS receiver changes and simplifies integrity management. A tightly-coupled fallback
+    mode using raw pseudoranges is reserved for GNSS-degraded environments. The IMU
+    strapdown runs at 400 Hz on a dedicated processor module to avoid jitter from shared
+    compute. RAIM with fault-detection-and-exclusion (FDE) is implemented as a residual
+    chi-squared monitor; if position uncertainty (HFOM) exceeds the threshold the filter
+    asserts a NavDegraded flag and ModeManagement commands RTL.
+  """
+  owner """Navigation Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "NavigationFilter", "EKF", "GNSS-INS", "DAL-B", "DO-178C", "DO-254", "RAIM"
+  needs ref signal GNSSData
+  needs ref signal IMUData
+  needs ref signal AirData
+  provides ref signal NavState
+  provides ref operation NavigationOp
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block NAV_FilterSoftware
+  decomposesto ref block NAV_ProcessorModule
+  implements ref function NavigationEstimation
+  enables ref feature Navigation
+  derivedfrom ref requirement SYS_REQ_002
+  derivedfrom ref requirement SYS_REQ_003
+
+  def characteristic EKFUpdateRate
+    name """EKF Update Rate"""
+    description """IMU mechanisation and EKF propagation rate (inner loop)"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """400.0"""
+    upperlimit """400.0"""
+    lowerlimit """100.0"""
+    tolerance """5.0"""
+    controlmethod """Logic-analyser capture of the EKF task period on the processor module"""
+    measuringequipment """Logic analyser / JTAG debugger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-NAV-001"""
+
+  def characteristic GNSSAidingRate
+    name """GNSS Aiding Rate"""
+    description """Rate at which GNSS position/velocity solutions are assimilated as EKF observations"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """10.0"""
+    upperlimit """20.0"""
+    lowerlimit """1.0"""
+    tolerance """1.0"""
+    controlmethod """Logged EKF measurement timestamps cross-checked against GNSS epoch output"""
+    measuringequipment """Data recorder + GNSS simulator"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-NAV-002"""

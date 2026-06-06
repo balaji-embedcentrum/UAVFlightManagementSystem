@@ -1,0 +1,80 @@
+use requirementset CommandControlDatalinkRequirements
+use block DL_RadioModule
+
+hdef requirementset DL_HardwareReqs
+  name "Datalink Radio Module Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the datalink radio module, refining the
+    CommandControlDatalink item requirements per DO-254 at DAL-B. Allocated to the
+    DL_RadioModule hardware block.
+    """
+  owner "Datalink Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "datalink", "hardware-requirements", "DO-254", "DAL-B", "radio", "LOS"
+
+  def requirement DL_HWREQ_001
+    name "LOS RF Transceiver Performance"
+    description """
+      The DL_RadioModule SHALL provide a frequency-agile LOS RF transceiver operating
+      in the designated C2 spectrum band. The transmitter output power SHALL be
+      programmable from 10 dBm to 30 dBm in 0.5 dB steps. The receiver SHALL provide
+      a noise figure of 3 dB or better and a receive sensitivity of -105 dBm or better
+      at 100 kbps. The hardware SHALL support frequency-hop patterns defined by the
+      DL_ProtocolStack via the RadioControlWord interface.
+    """
+    rationale "Defines the minimum RF performance to close the link budget at the rated operational range."
+    verificationcriteria """
+      RF bench test: transmitter power measured at all programmed levels +/- 0.5 dB;
+      receiver sensitivity measured at -105 dBm at BER 1e-3; noise figure measured
+      <= 3 dB; frequency-hop sequencing verified against defined patterns.
+    """
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CDL_REQ_001
+    allocatedto ref block DL_RadioModule
+
+  def requirement DL_HWREQ_002
+    name "Hardware Tamper Detection and Key Zeroize"
+    description """
+      The DL_RadioModule SHALL incorporate a hardware tamper-detect circuit (physical
+      intrusion and voltage-glitch sensing) connected to the crypto key store. On
+      tamper-detect assertion, the hardware SHALL initiate cryptographic key zeroize
+      within 10 ms independently of software, disable RF transmission, and assert a
+      HW_FAULT status bit on the RadioControlWord interface.
+    """
+    rationale "Ensures crypto keys cannot be extracted from a captured vehicle even if the software is unresponsive."
+    verificationcriteria """
+      Tamper injection test: physical breach of tamper mesh; key zeroize confirmed by
+      oscilloscope within 10 ms; RF transmission ceases; HW_FAULT asserted. Voltage
+      glitch injection at power rails also tested.
+    """
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CDL_REQ_005
+    allocatedto ref block DL_RadioModule
+
+  def requirement DL_HWREQ_003
+    name "Radio Hardware MTBF and EMI Compliance"
+    description """
+      The DL_RadioModule SHALL achieve a predicted MTBF of >= 30 000 flight hours per
+      FIDES or MIL-HDBK-217 at the design operating temperature range of -40 degC to
+      +70 degC. The module SHALL comply with DO-160G Category B conducted emissions and
+      radiated susceptibility requirements to ensure co-existence with other avionics.
+    """
+    rationale "Ensures hardware reliability meets the SIL-3 item safety budget and that the radio does not interfere with or succumb to the avionics electromagnetic environment."
+    verificationcriteria """
+      Reliability model prediction report citing MTBF >= 30 000 h; DO-160G
+      environmental qualification report covering temperature, vibration,
+      conducted emissions, and radiated susceptibility.
+    """
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement CDL_REQ_004
+    allocatedto ref block DL_RadioModule

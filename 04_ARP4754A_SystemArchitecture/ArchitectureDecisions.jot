@@ -1,0 +1,40 @@
+hdef jotx ArchitectureDecisions
+
+  title "UAV FMS Architecture Decision Record"
+  icon "🧭"
+  type root
+
+  def heading h_title
+    text "Architecture Decision Record (ADR)"
+    level 1
+
+  def paragraph p_intro
+    text """Key architecture and safety decisions for the UAV flight management system, with rationale."""
+
+  def heading h_adr1
+    text "ADR-1: Safety functions partitioned from mission execution"
+    level 2
+
+  def paragraph p_adr1
+    text """Geofencing, lost-link contingency, and flight termination are partitioned from the nominal guidance/navigation so a mission-execution fault cannot defeat containment. See [UAVFMSSystemFunctions.fun](UAVFMSSystemFunctions.fun) and the ContingencyManagement item."""
+
+  def heading h_adr2
+    text "ADR-2: Independent flight termination"
+    level 2
+
+  def paragraph p_adr2
+    text """Flight termination is independent of the FMC and command-authenticated/armed so it remains available if the FMC fails, while preventing inadvertent activation (a hazard in itself). See [SafetyObjectives.sgl](../05_ARP4761_SafetyAssessment/SafetyObjectives.sgl)."""
+
+  def heading h_adr3
+    text "ADR-3: Navigation integrity bounds guidance and containment"
+    level 2
+
+  def paragraph p_adr3
+    text """The navigation filter provides integrity monitoring; if position uncertainty exceeds the threshold the FMS degrades to a safe mode, preventing CFIT and geofence error caused by bad state estimates."""
+
+  def heading h_adr4
+    text "ADR-4: One product line across UAS classes"
+    level 2
+
+  def paragraph p_adr4
+    text """Navigation source, autonomy level, platform class, DAL, links, and payload are managed as features in [UAVFMSFeatures.fml](../01_PLE_ProductLine/UAVFMSFeatures.fml) so small/tactical/MALE variants reuse one architecture."""

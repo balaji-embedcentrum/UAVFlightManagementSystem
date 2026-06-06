@@ -1,0 +1,166 @@
+use productline UAVFlightManagementSystemProductLine
+
+hdef featureset UAVFMSFeatures
+  name """UAV Flight Management System Feature Model"""
+  description """
+    Hierarchical feature model for the UAV FMS product line. Defines the mandatory core
+    flight-management, guidance, navigation, datalink, and safety functions, the alternative
+    navigation source and autonomy-level variants, the platform class, design assurance
+    level, communication links, and optional payloads.
+  """
+  owner """Systems Engineering Team"""
+  tags "feature-model", "UAS", "FMS", "variant-management"
+  listedfor ref productline UAVFlightManagementSystemProductLine
+
+  def feature CoreFunctions mandatory
+    name """Core FMS Functions"""
+    description """Mandatory functions required for every UAS variant"""
+
+    def feature FlightManagement mandatory
+      name """Flight Management"""
+      description """Flight-plan management, mode logic, and mission execution"""
+      performs ref function FlightPlanManagement
+
+    def feature Guidance mandatory
+      name """Guidance and Autopilot"""
+      description """Lateral/vertical guidance to the flight plan and the autopilot control loops"""
+      performs ref function GuidanceLaw
+
+    def feature Navigation mandatory
+      name """Navigation"""
+      description """State estimation from navigation sensors"""
+      performs ref function NavigationEstimation
+
+      def feature NavSource mandatory
+        name """Navigation Source Selection"""
+        description """Exactly one primary navigation source per variant"""
+        tags "nav-source"
+
+        def feature GNSSINSNav alternative
+          name """GNSS/INS Navigation"""
+          description """GNSS-aided inertial navigation (loosely/tightly coupled EKF)"""
+          tags "gnss", "ins", "ekf"
+
+        def feature VisualInertialNav alternative
+          name """Visual-Inertial Navigation"""
+          description """Visual-inertial odometry for GNSS-denied operation"""
+          tags "vio", "gnss-denied"
+
+    def feature Datalink mandatory
+      name """Command and Control Datalink"""
+      description """C2 uplink and telemetry downlink handling"""
+
+    def feature Autonomy mandatory
+      name """Autonomy Level"""
+      description """Level of autonomous operation"""
+
+      def feature AutonomyLevel mandatory
+        name """Autonomy Level Selection"""
+        description """Exactly one autonomy level per variant"""
+
+        def feature RemotePiloted alternative
+          name """Remotely Piloted"""
+          description """Continuous remote piloting with the FMS providing stabilization"""
+
+        def feature Automatic alternative
+          name """Automatic"""
+          description """Pre-programmed automatic flight with operator supervision"""
+
+        def feature Autonomous alternative
+          name """Autonomous"""
+          description """Autonomous mission execution with onboard decision-making"""
+
+    def feature SafetySystem mandatory
+      name """Safety System"""
+      description """UAS safety functions for containment and contingency"""
+
+      def feature Geofencing mandatory
+        name """Geofencing / Containment"""
+        description """Containment-boundary monitoring with breach-prevention response"""
+        tags "geofence", "containment"
+
+      def feature LostLinkManagement mandatory
+        name """Lost-Link Management"""
+        description """Detection and safe response to loss of the C2 link (RTL, loiter, land)"""
+        tags "lost-link", "rtl"
+
+      def feature FlightTermination mandatory
+        name """Flight Termination System (FTS)"""
+        description """Independent flight termination to bring the aircraft down within a safe area"""
+        tags "fts", "termination"
+
+      def feature DetectAndAvoid optional
+        name """Detect and Avoid (DAA)"""
+        description """Traffic detect-and-avoid per DO-365 for integration into shared airspace"""
+        tags "daa", "do-365"
+
+      def feature HealthMonitor mandatory
+        name """Health Monitoring"""
+        description """Built-in test and vehicle health monitoring"""
+        tags "bit", "health"
+
+  def feature PlatformVariants mandatory
+    name """Platform Variants"""
+    description """UAS platform class"""
+
+    def feature PlatformClass mandatory
+      name """Platform Class Selection"""
+      description """Exactly one platform class per variant"""
+
+      def feature SmallUAS alternative
+        name """Small UAS"""
+        description """Small UAS (< 25 kg), typically DAL-C"""
+
+      def feature TacticalUAS alternative
+        name """Tactical UAS"""
+        description """Tactical UAS, DAL-B"""
+
+      def feature MALE_UAS alternative
+        name """MALE UAS"""
+        description """Medium-altitude long-endurance UAS, DAL-B with airspace integration"""
+
+  def feature DesignAssurance mandatory
+    name """Design Assurance Level"""
+    description """DO-178C/DO-254 Design Assurance Level"""
+
+    def feature DALevel mandatory
+      name """DAL Selection"""
+      description """Exactly one design assurance level per variant"""
+
+      def feature DAL_B alternative
+        name """Design Assurance Level B"""
+        description """Hazardous failure condition"""
+        tags "dal-b", "hazardous"
+
+      def feature DAL_C alternative
+        name """Design Assurance Level C"""
+        description """Major failure condition"""
+        tags "dal-c", "major"
+
+  def feature CommLinks mandatory
+    name """Communication Links"""
+    description """Datalink options"""
+
+    def feature CommandControlLink mandatory
+      name """C2 Datalink"""
+      description """Line-of-sight command-and-control datalink"""
+
+    def feature SATCOMLink optional
+      name """SATCOM Datalink"""
+      description """Beyond-line-of-sight satellite C2 link"""
+
+    def feature ADSB optional
+      name """ADS-B"""
+      description """ADS-B In/Out for cooperative traffic awareness"""
+
+  def feature Payload optional
+    name """Payload Integration"""
+    description """Optional mission payload interfaces"""
+
+    def feature EOIRPayload optional
+      name """EO/IR Payload"""
+      description """Electro-optical / infrared sensor payload interface"""
+
+    def feature MappingPayload optional
+      name """Mapping Payload"""
+      description """Photogrammetry / LiDAR mapping payload interface"""

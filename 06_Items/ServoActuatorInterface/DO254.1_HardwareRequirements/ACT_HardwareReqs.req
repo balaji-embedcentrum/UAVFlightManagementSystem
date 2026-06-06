@@ -1,0 +1,83 @@
+use requirementset ServoActuatorInterfaceRequirements
+use block ACT_ServoInterface
+
+hdef requirementset ACT_HardwareReqs
+  name "Servo Actuator Interface Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the ACT_ServoInterface board, refining the servo actuator
+    interface item requirements per DO-254 at DAL-B. Covers the multi-channel servo/ESC
+    driver, output monitoring circuitry, fail-safe path, and environmental hardening.
+    Allocated to the ACT_ServoInterface block.
+  """
+  owner "Actuation Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "servo", "ESC", "hardware-requirements", "DO-254", "DAL-B"
+
+  def requirement ACT_HWREQ_001
+    name "Multi-Channel Servo and ESC Driver"
+    description """
+      The ACT_ServoInterface board SHALL provide a minimum of 8 independent PWM output
+      channels and one SBUS serial output channel for control-surface servos, plus a
+      minimum of 4 isolated ESC throttle-command outputs, each supporting 50–400 Hz
+      update rates and 1–2 ms pulse widths with 12-bit resolution.
+    """
+    rationale "Hardware basis for multi-axis control-surface and propulsion actuation at the required fidelity."
+    verificationcriteria "Bench test: measure pulse width accuracy, resolution, and update rate on all channels under rated load."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement ACT_REQ_001
+    allocatedto ref block ACT_ServoInterface
+
+  def requirement ACT_HWREQ_002
+    name "Hardware Fail-Safe Path"
+    description """
+      The board SHALL incorporate a dedicated hardware fail-safe circuit that, upon loss of
+      a valid actuator-command watchdog strobe for more than 20 ms, asserts pre-loaded
+      fail-safe PWM values on all servo outputs and removes ESC throttle commands,
+      independently of processor or software state.
+    """
+    rationale "Hardware-only fail-safe ensures safe output on processor or communications failure without software dependency."
+    verificationcriteria "Bench test: disable watchdog strobe; verify all channels reach fail-safe positions within 20 ms."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement ACT_REQ_002
+    allocatedto ref block ACT_ServoInterface
+
+  def requirement ACT_HWREQ_003
+    name "Output Current and Position Monitoring"
+    description """
+      The board SHALL include per-channel output-current sensing (range 0–5 A, resolution
+      10 mA) and per-channel servo-position feedback acquisition (12-bit ADC) with
+      over-current and position-deviation comparators that trigger the fail-safe path
+      within 100 ms of fault detection.
+    """
+    rationale "Closed-loop monitoring detects stuck and runaway conditions; comparator-driven fail-safe assertion is independent of software."
+    verificationcriteria "Inject over-current and position-deviation faults; verify comparator assertion and fail-safe activation within 100 ms."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement ACT_REQ_003
+    allocatedto ref block ACT_ServoInterface
+
+  def requirement ACT_HWREQ_004
+    name "Environmental Hardening"
+    description """
+      The board SHALL meet DO-160G environmental, conducted-susceptibility, lightning
+      indirect effect, and HIRF requirements for the UAV airframe installation zone,
+      with isolation between the high-current ESC drive outputs and the low-level
+      signal circuitry.
+    """
+    rationale "Actuator interface electronics operate in a high-vibration, high-EMI environment close to propulsion; isolation prevents ESC switching noise from corrupting servo signals."
+    verificationcriteria "DO-160G test reports covering temperature, vibration, humidity, lightning, and HIRF categories."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement ACT_REQ_004
+    allocatedto ref block ACT_ServoInterface

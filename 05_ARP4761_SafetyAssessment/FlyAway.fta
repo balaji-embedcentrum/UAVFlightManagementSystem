@@ -1,0 +1,42 @@
+use failureset UAVFMSSystemFailures
+use failureset FlightManagementComputerFailures
+use failureset SensorSuiteFailures
+use failureset CommandControlDatalinkFailures
+use failureset ServoActuatorInterfaceFailures
+
+hdef faulttree FlyAwayFTA
+  name "Fly-Away Fault Tree"
+  description """
+    Fault tree for the top event 'Fly-Away'. Decomposes guidance/mode faults, sensor faults,
+    corrupted commands, and actuator runaway. The mode/flight-path monitor is the barrier
+    that should catch single-source errors before departure.
+    """
+  owner "Safety Assessment Team"
+  safetylevel SIL-3
+  tags "FTA", "fly-away", "DAL-B"
+  topevent ref failuremode FM_SYS_FlyAway
+
+  def gate TopOR
+    name "Fly-Away"
+    description "Any source of uncommanded departure not caught by monitoring"
+    gatetype or
+    input ref gate GuidanceFaultPath
+    input ref failuremode FM_DL_CommandCorruption
+    input ref failuremode FM_ACT_OutputRunaway
+    output ref failuremode FM_SYS_FlyAway
+
+  def gate GuidanceFaultPath
+    name "Guidance/Mode Fault (Monitor Defeated)"
+    description "A guidance/mode fault AND a monitoring miss"
+    gatetype and
+    input ref gate GuidanceError
+    input ref failuremode FM_FMC_ModeLogicFault
+    output ref gate TopOR
+
+  def gate GuidanceError
+    name "Guidance Error Source"
+    description "Erroneous guidance from control fault or bad sensor input"
+    gatetype or
+    input ref failuremode FM_FMC_GuidanceError
+    input ref failuremode FM_SEN_IMUFault
+    output ref gate GuidanceFaultPath

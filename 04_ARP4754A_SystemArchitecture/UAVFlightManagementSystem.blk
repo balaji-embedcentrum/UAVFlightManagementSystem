@@ -1,0 +1,102 @@
+use featureset UAVFMSFeatures
+use block FlightManagementComputer
+use block NavigationFilter
+use block SensorSuite
+use block CommandControlDatalink
+use block ContingencyManagement
+use block ServoActuatorInterface
+use block PowerManagement
+use interfaceset UAVFMSSystemInterfaces
+use functionset UAVFMSSystemFunctions
+
+hdef block UAVFlightManagementSystem
+  name """UAV Flight Management System Block"""
+  description """
+    Top-level system block for the UAV flight management system. Estimates the vehicle state
+    from GNSS/INS sensors, executes guidance and autopilot control to follow the flight plan,
+    manages flight modes and the C2 datalink, and provides the UAS safety functions:
+    geofencing/containment, lost-link contingency, and an independent flight termination
+    system. DAL-B. Decomposes into seven items.
+  """
+  designrationale """
+    The safety functions (geofencing, lost-link, flight termination) are partitioned from
+    the nominal guidance/navigation so a fault in mission execution cannot defeat
+    containment. Flight termination is independent so it remains available even if the FMC
+    fails. Navigation integrity monitoring bounds the position error feeding guidance and
+    geofencing.
+  """
+  owner """System Architecture Team"""
+  level system
+  safetylevel SIL-3
+  blocktype buildingblock
+  tags "UAS", "FMS", "DAL-B", "autonomy", "geofence"
+  needs ref signal C2Command
+  needs ref signal GNSSData
+  needs ref signal IMUData
+  needs ref signal PowerStatus
+  provides ref signal TelemetryData
+  provides ref signal ActuatorCommand
+  provides ref signal TerminationCommand
+  provides ref operation GuidanceOp
+  provides ref operation ContingencyOp
+  decomposesto ref block FlightManagementComputer
+  decomposesto ref block NavigationFilter
+  decomposesto ref block SensorSuite
+  decomposesto ref block CommandControlDatalink
+  decomposesto ref block ContingencyManagement
+  decomposesto ref block ServoActuatorInterface
+  decomposesto ref block PowerManagement
+  implements ref function FlightPlanManagement
+  implements ref function GuidanceLaw
+  implements ref function NavigationEstimation
+  implements ref function ContingencyHandling
+  implements ref function GeofenceMonitoring
+  implements ref function FlightTerminationControl
+  enables ref feature CoreFunctions
+  enables ref feature SafetySystem
+  enables ref feature Navigation
+
+  def characteristic NavigationAccuracy
+    name """Navigation Position Accuracy"""
+    description """Horizontal position estimate accuracy (GNSS/INS, 95%)"""
+    chartype critical
+    unit """m"""
+    nominalvalue """2.0"""
+    upperlimit """10.0"""
+    lowerlimit """0.5"""
+    tolerance """0.5"""
+    controlmethod """Flight test against truth reference (RTK)"""
+    measuringequipment """RTK GNSS truth system"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SPEC-001"""
+
+  def characteristic ContainmentResponseTime
+    name """Containment Response Time"""
+    description """Time from geofence-breach prediction to corrective action"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """200.0"""
+    upperlimit """500.0"""
+    lowerlimit """50.0"""
+    tolerance """20.0"""
+    controlmethod """HIL geofence-breach injection"""
+    measuringequipment """HIL rig + DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SPEC-002"""
+
+  def characteristic LostLinkResponseTime
+    name """Lost-Link Response Time"""
+    description """Time from C2 loss to lost-link contingency activation"""
+    chartype critical
+    unit """s"""
+    nominalvalue """5.0"""
+    upperlimit """10.0"""
+    lowerlimit """2.0"""
+    tolerance """0.5"""
+    controlmethod """HIL link-drop injection"""
+    measuringequipment """HIL rig + datalink emulator"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SPEC-003"""

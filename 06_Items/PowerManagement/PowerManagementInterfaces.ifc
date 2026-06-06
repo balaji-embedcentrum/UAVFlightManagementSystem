@@ -1,0 +1,88 @@
+use block PowerManagement
+
+hdef interfaceset PowerManagementInterfaces
+  name "Power Management Internal Interfaces"
+  description """
+    Interfaces internal to the PowerManagement item: signals and data types flowing between
+    the power board sub-blocks and to the avionics bus. Covers battery voltage sensing,
+    regulated DC rail definitions, power-good discretes, and current monitoring.
+  """
+  owner "Power Team"
+  tags "power", "internal-interfaces", "28VDC", "battery", "rails"
+  safetylevel SIL-2
+  allocatedto ref block PowerManagement
+
+  def datatype BatteryVoltageData
+    name "Battery Voltage Data"
+    description """
+      Measured 28 VDC bus voltage from the battery / vehicle power bus, in millivolts.
+      Resolution: 10 mV. Range: 0 to 36 000 mV. Used for state-of-charge estimation and
+      brown-out / over-voltage detection.
+    """
+    level subsystem
+
+  def datatype RailVoltageData
+    name "Regulated Rail Voltage Data"
+    description """
+      Composite of the three monitored regulated output rail voltages (3.3 V, 5 V, 12 V),
+      each in millivolts, sampled simultaneously. Used for in-spec verification and fault
+      reporting to the FMC health monitor.
+    """
+    level subsystem
+
+  def datatype CurrentMonitorData
+    name "Current Monitor Data"
+    description """
+      Per-rail and total input current measurements in milliamps. Resolution: 1 mA.
+      Used for over-current detection and power budget monitoring.
+    """
+    level subsystem
+
+  def datatype PowerFaultCode
+    name "Power Fault Code"
+    description """
+      Bitmask fault code: bit 0 = under-voltage (brown-out), bit 1 = over-voltage,
+      bit 2 = over-current, bit 3 = thermal overload, bit 4 = backup-feed active,
+      bit 5 = hold-up active. Reported via PowerStatus to FMC health monitor.
+    """
+    level subsystem
+
+  def signal BatteryVoltage
+    name "Battery Voltage"
+    description "Measured 28 VDC input bus voltage from the primary or active backup feed"
+    owner "Power Team"
+    level subsystem
+    requires ref datatype BatteryVoltageData
+    safetylevel SIL-2
+
+  def signal RegulatedRails
+    name "Regulated Rails Status"
+    description "Sampled output voltages of the 3.3 V, 5 V, and 12 V regulated rails"
+    owner "Power Team"
+    level subsystem
+    requires ref datatype RailVoltageData
+    safetylevel SIL-2
+
+  def signal PowerGood
+    name "Power Good"
+    description """
+      Active-high discrete asserted when all regulated rails are within tolerance and no
+      input-voltage fault is present. Deasserted within 2 ms of brown-out or rail
+      out-of-tolerance detection. Wired to FMC hardware reset path.
+    """
+    owner "Power Team"
+    level subsystem
+    requires ref datatype PowerFaultCode
+    safetylevel SIL-2
+
+  def signal PowerFault
+    name "Power Fault"
+    description """
+      Active-high discrete asserted on any power fault (over/under-voltage, over-current,
+      thermal). Latched until power cycle or explicit software clear via the I2C status
+      register. Read by the FMC BIT task.
+    """
+    owner "Power Team"
+    level subsystem
+    requires ref datatype PowerFaultCode
+    safetylevel SIL-2

@@ -1,0 +1,51 @@
+use featureset UAVFMSFeatures
+
+hdef variantset UAS_Small
+  name "Small UAS Variant (Remotely Piloted, DAL-C)"
+  description """
+    Small UAS (< 25 kg) FMS: GNSS/INS navigation, remotely piloted, DAL-C. Line-of-sight C2
+    only. Mandatory geofencing, lost-link, flight termination, and health monitoring. No DAA
+    or payload integration in the base small configuration.
+    """
+  owner "Product Engineering"
+  tags "small-uas", "remote-piloted", "dal-c"
+
+  extends ref feature CoreFunctions mandatory selected
+    extends ref feature FlightManagement mandatory selected
+    extends ref feature Guidance mandatory selected
+    extends ref feature Navigation mandatory selected
+      extends ref feature NavSource mandatory selected
+        extends ref feature GNSSINSNav alternative selected
+        extends ref feature VisualInertialNav alternative
+    extends ref feature Datalink mandatory selected
+    extends ref feature Autonomy mandatory selected
+      extends ref feature AutonomyLevel mandatory selected
+        extends ref feature RemotePiloted alternative selected
+        extends ref feature Automatic alternative
+        extends ref feature Autonomous alternative
+    extends ref feature SafetySystem mandatory selected
+      extends ref feature Geofencing mandatory selected
+      extends ref feature LostLinkManagement mandatory selected
+      extends ref feature FlightTermination mandatory selected
+      extends ref feature DetectAndAvoid optional
+      extends ref feature HealthMonitor mandatory selected
+
+  extends ref feature PlatformVariants mandatory selected
+    extends ref feature PlatformClass mandatory selected
+      extends ref feature SmallUAS alternative selected
+      extends ref feature TacticalUAS alternative
+      extends ref feature MALE_UAS alternative
+
+  extends ref feature DesignAssurance mandatory selected
+    extends ref feature DALevel mandatory selected
+      extends ref feature DAL_B alternative
+      extends ref feature DAL_C alternative selected
+
+  extends ref feature CommLinks mandatory selected
+    extends ref feature CommandControlLink mandatory selected
+    extends ref feature SATCOMLink optional
+    extends ref feature ADSB optional
+
+  extends ref feature Payload optional
+    extends ref feature EOIRPayload optional
+    extends ref feature MappingPayload optional

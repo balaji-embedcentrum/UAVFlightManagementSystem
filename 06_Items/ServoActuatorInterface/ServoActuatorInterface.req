@@ -1,0 +1,82 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block ServoActuatorInterface
+
+hdef requirementset ServoActuatorInterfaceRequirements
+  name "Servo Actuator Interface Requirements"
+  description """
+    Item-level requirements for the servo actuator interface, refining the UAV FMS system
+    requirements. Covers actuator command fidelity, fail-safe output, output monitoring,
+    and environmental qualification. Further refined by DO-254 hardware requirements
+    allocated to ACT_ServoInterface.
+  """
+  owner "Actuation Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "servo", "ESC", "actuator", "item-requirements", "DO-254", "DAL-B"
+
+  def requirement ACT_REQ_001
+    name "Actuator Command Fidelity"
+    description """
+      The servo actuator interface SHALL convert each actuator command to a servo/ESC output
+      signal within 5 ms, with a position resolution of at least 12 bits across the full
+      mechanical range and a linearity error not exceeding 0.5% of full scale.
+    """
+    rationale "Refines the autopilot-stability requirement; output latency and resolution directly affect control-loop performance."
+    verificationcriteria "Bench test of step-command latency and linearity across all channels at rated load."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_009
+    implements ref function ActuatorCommandOutput
+    allocatedto ref block ServoActuatorInterface
+
+  def requirement ACT_REQ_002
+    name "Hardware Fail-Safe Output"
+    description """
+      The servo actuator interface SHALL assert a pre-programmed fail-safe servo deflection on
+      all channels within 50 ms of loss of a valid actuator command, independent of software
+      intervention.
+    """
+    rationale "Hardware-enforced fail-safe prevents fly-away on FMC or communication fault without requiring software response."
+    verificationcriteria "Fault injection: interrupt ActuatorCommand bus and verify all channels reach fail-safe position within 50 ms."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    implements ref function ActuatorCommandOutput
+    allocatedto ref block ServoActuatorInterface
+
+  def requirement ACT_REQ_003
+    name "Output Monitoring and Fault Detection"
+    description """
+      The servo actuator interface SHALL continuously monitor servo position feedback and
+      output current on each channel and shall assert a fault flag and activate the fail-safe
+      path within 100 ms when a stuck or runaway condition is detected.
+    """
+    rationale "Closed-loop monitoring enables detection of mechanical jam or driver runaway; contributes to fly-away prevention."
+    verificationcriteria "Inject stuck and runaway faults; verify fault detection within 100 ms and fail-safe activation."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_007
+    implements ref function ActuatorCommandOutput
+    allocatedto ref block ServoActuatorInterface
+
+  def requirement ACT_REQ_004
+    name "Environmental Qualification"
+    description """
+      The servo actuator interface SHALL meet DO-160G environmental requirements (temperature,
+      vibration, humidity, lightning, and HIRF) appropriate to its installation zone.
+    """
+    rationale "Refines airborne environmental robustness; actuator interface is exposed to structural vibration and EMI."
+    verificationcriteria "DO-160G test reports covering applicable categories for installation zone."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_013
+    allocatedto ref block ServoActuatorInterface

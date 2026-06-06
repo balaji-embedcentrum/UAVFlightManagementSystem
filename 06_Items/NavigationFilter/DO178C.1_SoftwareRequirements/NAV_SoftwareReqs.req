@@ -1,0 +1,55 @@
+use requirementset NavigationFilterRequirements
+use functionset NAV_SoftwareFunctions
+use block NAV_FilterSoftware
+
+hdef requirementset NAV_SoftwareReqs
+  name "Navigation Filter Software Requirements (DO-178C)"
+  description """
+    Software high-level requirements for the navigation filter, refining the NavigationFilter
+    item requirements per DO-178C at DAL-B. Allocated to the NAV_FilterSoftware block.
+    Covers the EKF propagation and measurement update, the RAIM integrity monitor, and
+    the GNSS-denied dead-reckoning coasting mode.
+    """
+  owner "Navigation Software Team"
+  safetylevel SIL-3
+  level module
+  tags "NavigationFilter", "software-requirements", "DO-178C", "DAL-B", "EKF"
+
+  def requirement NAV_SWREQ_001
+    name "EKF Propagation and Measurement Update"
+    description "The software SHALL implement a 15-state loosely-coupled GNSS/INS EKF: IMU strapdown mechanisation at the configured propagation rate (100-400 Hz) and GNSS position/velocity measurement updates at the GNSS epoch rate, with barometric altitude and airspeed aiding when air-data is valid."
+    rationale "Realizes the GNSS/INS sensor fusion item requirement in software."
+    verificationcriteria "Requirements-based tests against a reference EKF model; structural coverage MC/DC per DO-178C DAL-B."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement NAV_REQ_001
+    implements ref function NAV_EKF_SW
+    allocatedto ref block NAV_FilterSoftware
+
+  def requirement NAV_SWREQ_002
+    name "RAIM Integrity Monitor and NavDegraded Flag"
+    description "The software SHALL implement a chi-squared RAIM residual monitor with fault-detection-and-exclusion (FDE); if the computed HFOM exceeds the NavAccuracyThreshold parameter the software SHALL assert the NavDegraded flag in the NavState output within one processing cycle and log the event."
+    rationale "Realizes the navigation integrity monitoring item requirement; bounds position error for guidance and geofence consumers."
+    verificationcriteria "Fault injection of biased GNSS observations (> 50 m); NavDegraded flag asserted within 500 ms in all 100 test cases; transition coverage of the RAIM state machine."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement NAV_REQ_002
+    implements ref function NAV_IntegrityMonitor_SW
+    allocatedto ref block NAV_FilterSoftware
+
+  def requirement NAV_SWREQ_003
+    name "GNSS-Denied Dead-Reckoning Coasting"
+    description "The software SHALL detect GNSS outage (no valid epoch for > 200 ms) and automatically switch to IMU-only dead-reckoning; the NavState output SHALL continue at the configured rate with HFOM incremented by the covariance-propagated growth term; coasting SHALL be maintained for at least 30 seconds before declaring NavDegraded."
+    rationale "Realizes the GNSS-denied coasting item requirement; maintains guidance continuity during short GNSS outages."
+    verificationcriteria "HIL test: GNSS signal removed for 30 s; NavState updates continue each cycle; HFOM growth published; NavDegraded not asserted until coasting budget exceeded (if HFOM threshold crossed)."
+    reqtype software
+    status approved
+    safetylevel SIL-3
+    level module
+    refinedfrom ref requirement NAV_REQ_004
+    implements ref function NAV_EKF_SW
+    allocatedto ref block NAV_FilterSoftware

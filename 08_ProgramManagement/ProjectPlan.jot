@@ -1,0 +1,33 @@
+hdef jotx ProjectPlan
+
+  title "UAV FMS MBSE Digital Twin — Project Plan (Summary)"
+  icon "📋"
+  type root
+
+  def heading h_title
+    text "UAV FMS Project Plan (Summary)"
+    level 1
+
+  def paragraph p_note
+    text """**Note:** an intentionally brief snapshot. Program/sprint records age quickly — treat the structured model (requirements, architecture, safety assessment, verification) as the source of truth."""
+
+  def heading h_scope
+    text "Scope"
+    level 2
+
+  def paragraph p_scope
+    text """A full MBSE digital twin of a UAV flight management system to DO-178C / DO-254 DAL-B under ARP4754A, with the safety assessment per ARP4761: operator/certification requirements, system requirements and architecture, the ARP4761 safety assessment, seven items with DO-178C software / DO-254 hardware split, and verification."""
+
+  def heading h_standards
+    text "Certification Basis"
+    level 2
+
+  def paragraph p_standards
+    text """ARP4754A, ARP4761, DO-178C (software, DAL-B), DO-254 (hardware, DAL-B), DO-160G (environmental), DO-365 (detect-and-avoid), and the applicable UAS airworthiness code (e.g. STANAG 4671)."""
+
+  def heading h_org
+    text "Team"
+    level 2
+
+  def paragraph p_org
+    text """An AI engineering organization (see [UAVFMSAgents.agt](UAVFMSAgents.agt)): Chief Engineer, Safety Engineer, GNC Engineer, Software Engineer, Hardware Engineer, and Verification Engineer."""

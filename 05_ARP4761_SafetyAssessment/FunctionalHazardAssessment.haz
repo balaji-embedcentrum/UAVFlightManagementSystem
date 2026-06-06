@@ -1,0 +1,140 @@
+use functionset UAVFMSSystemFunctions
+use featureset UAVFMSFeatures
+
+hdef hazardanalysis FunctionalHazardAssessment
+  name "UAV FMS Functional Hazard Assessment (FHA)"
+  description """
+    Functional Hazard Assessment for the UAV flight management system per ARP4761. Identifies
+    FMS-level failure conditions, classifies severity, and allocates the DAL. The dominant
+    conditions are fly-away and loss of containment. DAL-B (Hazardous) is the top level for
+    the tactical/MALE classes addressed here (severity expressed via the S/E/C proxy).
+    """
+  owner "Safety Assessment Lead"
+  tags "ARP4761", "FHA", "UAS", "DAL"
+  iso26262part "ARP4761 Functional Hazard Assessment"
+  assessmentdate "2026-06-06"
+
+  def hazard H01_FlyAway
+    name "Fly-Away (Uncommanded Departure)"
+    description """
+      The FMS commands an uncommanded departure from the intended flight path, leaving the
+      operating area. Hazardous (DAL-B): airspace and ground-risk consequences.
+      """
+    hazardclass "Loss of Control — Fly-Away"
+    severity S3
+    exposure E3
+    controllability C3
+    malfunctionof ref function GuidanceLaw
+    affects ref feature Guidance
+
+    def situation S01_Cruise
+      name "Fly-Away in Cruise"
+      description "Uncommanded departure during cruise toward populated airspace"
+      speed "60-150 kt"
+      environment "Mission airspace"
+      trafficdensity medium
+      severity S3
+      exposure E3
+      controllability C3
+      maxacceptabledelay "500ms"
+      nominalresponsetime "100ms"
+
+  def hazard H02_ContainmentLoss
+    name "Loss of Containment (Geofence Breach)"
+    description """
+      The aircraft exits the containment volume into restricted or populated airspace.
+      Hazardous (DAL-B) and the primary ground-risk hazard.
+      """
+    hazardclass "Containment — Geofence Breach"
+    severity S3
+    exposure E3
+    controllability C3
+    malfunctionof ref function GeofenceMonitoring
+    affects ref feature Geofencing
+
+    def situation S02_Boundary
+      name "Containment Breach at Boundary"
+      description "Aircraft approaches and crosses the containment boundary"
+      speed "60-150 kt"
+      environment "Near containment boundary"
+      trafficdensity medium
+      severity S3
+      exposure E3
+      controllability C3
+      maxacceptabledelay "500ms"
+      nominalresponsetime "200ms"
+
+  def hazard H03_InadvertentTermination
+    name "Inadvertent Flight Termination"
+    description """
+      Flight termination activates without a valid command, causing an unintended crash.
+      Hazardous (DAL-B).
+      """
+    hazardclass "Unintended Termination"
+    severity S3
+    exposure E2
+    controllability C3
+    malfunctionof ref function FlightTerminationControl
+    affects ref feature FlightTermination
+
+    def situation S03_Overflight
+      name "Inadvertent Termination Over Populated Area"
+      description "Termination triggers spuriously while overflying a populated area"
+      speed "60-150 kt"
+      environment "Overflight"
+      trafficdensity high
+      severity S3
+      exposure E2
+      controllability C3
+      maxacceptabledelay "100ms"
+      nominalresponsetime "20ms"
+
+  def hazard H04_CFIT
+    name "Controlled Flight Into Terrain"
+    description """
+      A navigation error leads the aircraft to fly into terrain or an obstacle. Hazardous
+      (DAL-B).
+      """
+    hazardclass "Navigation — CFIT"
+    severity S3
+    exposure E3
+    controllability C2
+    malfunctionof ref function NavigationEstimation
+    affects ref feature Navigation
+
+    def situation S04_LowAltitude
+      name "CFIT at Low Altitude"
+      description "Position error during low-altitude flight"
+      speed "60-120 kt"
+      environment "Low-altitude / terrain"
+      trafficdensity low
+      severity S3
+      exposure E3
+      controllability C2
+      maxacceptabledelay "1000ms"
+      nominalresponsetime "200ms"
+
+  def hazard H05_LostLinkUnsafe
+    name "Unsafe Lost-Link Behavior"
+    description """
+      On loss of the C2 link the FMS fails to execute a safe contingency, leading to an
+      uncontained or uncontrolled flight. Hazardous (DAL-B).
+      """
+    hazardclass "Contingency — Lost Link"
+    severity S2
+    exposure E3
+    controllability C2
+    malfunctionof ref function ContingencyHandling
+    affects ref feature LostLinkManagement
+
+    def situation S05_BVLOS
+      name "Lost Link Beyond Line of Sight"
+      description "C2 lost during BVLOS operation"
+      speed "60-150 kt"
+      environment "BVLOS mission"
+      trafficdensity medium
+      severity S2
+      exposure E3
+      controllability C2
+      maxacceptabledelay "5000ms"
+      nominalresponsetime "1000ms"

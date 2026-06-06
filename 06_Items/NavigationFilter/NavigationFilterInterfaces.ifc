@@ -1,0 +1,79 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset NavigationFilterInterfaces
+  name "Navigation Filter Internal Interfaces"
+  description """
+    Interfaces internal to the NavigationFilter item: raw sensor buffers between the
+    processor module and the filter software, the EKF state vector and covariance
+    published between processing stages, and the integrity status exchanged between the
+    RAIM monitor and the NavState output path.
+    """
+  owner "Navigation Team"
+  tags "NavigationFilter", "internal-interfaces", "EKF", "GNSS-INS"
+  safetylevel SIL-3
+  allocatedto ref block NavigationFilter
+
+  def datatype RawIMUFrame
+    name "Raw IMU Frame"
+    description "Timestamped 3-axis accelerometer and gyroscope sample at 400 Hz; includes temperature and self-test flag"
+    level subsystem
+
+  def datatype RawGNSSFrame
+    name "Raw GNSS Frame"
+    description "GNSS receiver epoch: position/velocity solution, DOP, number of SVs, and fix quality indicator"
+    level subsystem
+
+  def datatype EKFStateVector
+    name "EKF State Vector"
+    description "15-element EKF state: position (3), velocity (3), attitude quaternion (4), accelerometer bias (3), gyroscope bias (3); plus 15x15 covariance matrix"
+    level subsystem
+
+  def datatype IntegrityStatus
+    name "Integrity Status"
+    description "RAIM/FDE output: HFOM (m), VFOM (m), protection level, NavDegraded flag, and excluded-SV list"
+    level subsystem
+
+  def datatype AirDataFrame
+    name "Air Data Frame"
+    description "Timestamped barometric altitude and indicated airspeed from the air-data bus"
+    level subsystem
+
+  def signal IMURawBuffer
+    name "IMU Raw Buffer"
+    description "DMA ring buffer of raw IMU frames from the IMU interface hardware to the strapdown mechanisation"
+    owner "Navigation Team"
+    level subsystem
+    requires ref datatype RawIMUFrame
+    safetylevel SIL-3
+
+  def signal GNSSRawBuffer
+    name "GNSS Raw Buffer"
+    description "FIFO queue of GNSS epoch frames from the GNSS receiver interface to the EKF measurement update"
+    owner "Navigation Team"
+    level subsystem
+    requires ref datatype RawGNSSFrame
+    safetylevel SIL-3
+
+  def signal EKFState
+    name "EKF State"
+    description "Current EKF state vector and covariance passed from the propagation stage to the measurement update and output formatter"
+    owner "Navigation Team"
+    level subsystem
+    requires ref datatype EKFStateVector
+    safetylevel SIL-3
+
+  def signal NavIntegrity
+    name "Navigation Integrity"
+    description "Integrity monitor output including HFOM, protection level, and NavDegraded flag; consumed by the NavState output and by ModeManagement"
+    owner "Navigation Team"
+    level subsystem
+    requires ref datatype IntegrityStatus
+    safetylevel SIL-3
+
+  def signal AirDataBuffer
+    name "Air Data Buffer"
+    description "Timestamped air-data frames queued for assimilation as EKF barometric and airspeed observations"
+    owner "Navigation Team"
+    level subsystem
+    requires ref datatype AirDataFrame
+    safetylevel SIL-2

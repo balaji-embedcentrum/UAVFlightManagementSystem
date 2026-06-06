@@ -1,0 +1,20 @@
+use block FlightManagementComputer
+use functionset FMC_SoftwareFunctions
+
+hdef block FMC_FlightSoftware
+  name """FMC Flight Software"""
+  description """
+    The flight-software element of the FMC, developed to DO-178C DAL-B. Contains the flight-
+    plan, guidance/autopilot, mode-logic (with fly-away monitor), and health/BIT software in
+    time/space-partitioned tasks (ARINC 653 style).
+  """
+  owner """FMC Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "FMC", "DO-178C", "DAL-B", "partitioned"
+  decomposedfrom ref block FlightManagementComputer
+  implements ref function FMC_FlightPlanSW
+  implements ref function FMC_GuidanceSW
+  implements ref function FMC_ModeSW
+  implements ref function FMC_HealthSW

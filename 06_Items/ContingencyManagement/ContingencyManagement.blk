@@ -1,0 +1,78 @@
+use block UAVFlightManagementSystem
+use block CM_ContingencySoftware
+use block CM_TerminationUnit
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset ContingencyManagementInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use featureset UAVFMSFeatures
+
+hdef block ContingencyManagement
+  name """Contingency Management Item"""
+  description """
+    The contingency management item provides the UAS containment and safety functions:
+    polygon and altitude geofence monitoring, lost-link contingency execution (RTL, loiter,
+    or land), and an independent armed flight termination system. The geofence monitor
+    and lost-link handler run in software on a dedicated processor; the flight termination
+    unit is a physically separate hardware element with its own power path and command
+    authentication, ensuring termination remains available even if the main avionics fail.
+    Developed to DO-178C / DO-254 DAL-B.
+  """
+  designrationale """
+    Independence is the primary architectural driver. The flight termination unit (CM_TerminationUnit)
+    is a separate hardware element with a dedicated power input and an independent serial command
+    bus so that a failure of the contingency software or the FMC cannot inadvertently trigger or
+    suppress termination. Two-step arming plus cryptographic command authentication prevents
+    inadvertent activation. The geofence monitor runs predictive breach logic (time-to-boundary)
+    so the aircraft can be commanded to turn before the boundary is reached, giving margin to
+    correct before the FTS must be invoked.
+  """
+  owner """Safety System Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "contingency", "geofence", "lost-link", "FTS", "DAL-B", "safety"
+  needs ref signal LinkStatus
+  needs ref signal NavState
+  provides ref signal GeofenceStatus
+  provides ref signal TerminationCommand
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block CM_ContingencySoftware
+  decomposesto ref block CM_TerminationUnit
+  implements ref function ContingencyHandling
+  implements ref function GeofenceMonitoring
+  implements ref function FlightTerminationControl
+  enables ref feature SafetySystem
+  derivedfrom ref requirement SYS_REQ_004
+  derivedfrom ref requirement SYS_REQ_005
+  derivedfrom ref requirement SYS_REQ_006
+
+  def characteristic GeofenceEvaluationRate
+    name """Geofence Evaluation Rate"""
+    description """Rate at which the geofence monitor evaluates the predicted position against the containment polygon"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """10.0"""
+    upperlimit """20.0"""
+    lowerlimit """5.0"""
+    tolerance """1.0"""
+    controlmethod """Trace capture of geofence task period on HIL rig"""
+    measuringequipment """Logic analyzer / HIL DAQ"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CM-001"""
+
+  def characteristic TerminationCommandLatency
+    name """Termination Command Latency"""
+    description """End-to-end latency from breach/command detection in software to FTS hardware output assertion"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """10.0"""
+    tolerance """5.0"""
+    controlmethod """Bench test with oscilloscope trigger on command assertion"""
+    measuringequipment """Oscilloscope + FTS bench harness"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CM-002"""

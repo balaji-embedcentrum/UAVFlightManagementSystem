@@ -1,0 +1,66 @@
+use functionset UAVFMSSystemFunctions
+
+hdef usecaseset StakeholderNeeds
+  name "UAV FMS Stakeholder Needs and Actors"
+  description """
+    Stakeholder context for the UAV flight management system: the actors that interact with
+    it and their high-level needs. ARP4754A actor/need view; detailed operational use cases
+    are in the system-architecture use-case diagram.
+    """
+  owner "UAS Program Office"
+  tags "ARP4754A", "stakeholder", "actors"
+
+  def actor RemotePilot
+    name "Remote Pilot / Operator"
+    description "Operates the UAS from the ground control station, issuing C2 commands and monitoring telemetry"
+    actortype primary
+
+  def actor RangeSafetyOfficer
+    name "Range Safety Officer"
+    description "Authorizes operation and can command flight termination for range safety"
+    actortype primary
+
+  def actor AirspaceAuthority
+    name "Airspace Authority / ATC"
+    description "Air traffic authority requiring containment, DAA, and cooperative traffic awareness"
+    actortype secondary
+
+  def actor Maintainer
+    name "Maintainer"
+    description "Performs BIT readout and maintenance on the FMS"
+    actortype secondary
+
+  def usecase ExecuteMission
+    name "Execute Autonomous Mission"
+    description "Operator uploads and the FMS executes a flight plan"
+    from ref actor RemotePilot
+    to ref function FlightPlanManagement
+    connection associated
+
+  def usecase MaintainContainment
+    name "Maintain Containment"
+    description "Airspace authority needs the UAS to stay within its containment volume"
+    from ref actor AirspaceAuthority
+    to ref function GeofenceMonitoring
+    connection associated
+
+  def usecase CommandTermination
+    name "Command Flight Termination"
+    description "Range safety officer commands flight termination if required"
+    from ref actor RangeSafetyOfficer
+    to ref function FlightTerminationControl
+    connection associated
+
+  def usecase HandleLostLink
+    name "Handle Lost Link"
+    description "On C2 loss, the FMS executes the safe contingency the operator configured"
+    from ref actor RemotePilot
+    to ref function ContingencyHandling
+    connection associated
+
+  def usecase MonitorHealth
+    name "Monitor Vehicle Health"
+    description "Maintainer reads BIT and health data"
+    from ref actor Maintainer
+    to ref function HealthMonitoring
+    connection associated

@@ -1,0 +1,83 @@
+use block ContingencyManagement
+
+hdef interfaceset ContingencyManagementInterfaces
+  name "Contingency Management Internal Interfaces"
+  description """
+    Interfaces internal to the contingency management item: signals and data types that
+    flow between the contingency software (CM_ContingencySoftware) and the independent
+    flight termination unit (CM_TerminationUnit), as well as internal monitoring data
+    types used by the geofence and lost-link subsystems.
+  """
+  owner "Safety System Team"
+  tags "contingency", "FTS", "internal-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block ContingencyManagement
+
+  def datatype GeofencePolygon
+    name "Geofence Polygon"
+    description """
+      Containment polygon descriptor: up to 16 vertices as WGS-84 geodetic (lat/lon) pairs,
+      a maximum altitude (MSL metres), and a minimum altitude (AGL metres). Stored in NVM
+      and loaded at power-on.
+    """
+    level subsystem
+
+  def datatype ContingencyConfig
+    name "Contingency Configuration"
+    description """
+      Pre-flight contingency configuration stored in NVM: selected action (RTL | loiter | land),
+      lost-link timeout (seconds), RTL rally-point coordinates, and loiter radius (metres).
+    """
+    level subsystem
+
+  def datatype TerminationAuthToken
+    name "Termination Authentication Token"
+    description """
+      HMAC-SHA256 challenge-response token used to authenticate a ground-initiated termination
+      command. Consists of: 32-byte nonce (challenge), 32-byte HMAC digest (response), and a
+      4-byte monotonic sequence number to prevent replay.
+    """
+    level subsystem
+
+  def datatype FTSArmStatus
+    name "FTS Arm Status"
+    description """
+      Two-step arm state of the flight termination unit: DISARMED, ARM_STEP_1 (safety removed),
+      ARM_STEP_2 (fully armed and ready). Only ARM_STEP_2 permits termination command execution.
+    """
+    level subsystem
+
+  def signal GeofenceBreachPrediction
+    name "Geofence Breach Prediction"
+    description """
+      Internal signal from the geofence monitor to the contingency handler: estimated time-to-
+      boundary (ms), current margin (m), and breach flag. Published at the geofence evaluation
+      rate (minimum 5 Hz).
+    """
+    owner "Safety System Team"
+    level subsystem
+    requires ref datatype GeofencePolygon
+    safetylevel SIL-3
+
+  def signal ArmCommand
+    name "FTS Arm Command"
+    description """
+      Discrete arm command from the contingency software to the flight termination unit,
+      conveying the arming step (STEP_1 or STEP_2) over the dedicated FTS serial bus.
+    """
+    owner "Safety System Team"
+    level subsystem
+    requires ref datatype FTSArmStatus
+    safetylevel SIL-3
+
+  def signal TerminationTrigger
+    name "FTS Termination Trigger"
+    description """
+      Authenticated termination trigger sent from the contingency software to the CM_TerminationUnit
+      over the dedicated serial bus. Carries the TerminationAuthToken; accepted only when the FTS
+      is in ARM_STEP_2 state.
+    """
+    owner "Safety System Team"
+    level subsystem
+    requires ref datatype TerminationAuthToken
+    safetylevel SIL-3

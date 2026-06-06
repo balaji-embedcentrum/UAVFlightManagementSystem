@@ -1,0 +1,61 @@
+use requirementset FlightManagementComputerRequirements
+use block FMC_ProcessorBoard
+
+hdef requirementset FMC_HardwareReqs
+  name "FMC Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the FMC processor board, refining the FMC item requirements per
+    DO-254 at DAL-B. Allocated to the processor-board block.
+    """
+  owner "FMC Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "FMC", "hardware-requirements", "DO-254", "DAL-B"
+
+  def requirement FMC_HWREQ_001
+    name "Avionics Processor"
+    description "The board SHALL use a DAL-B capable processor with ECC memory and MMU-based partitioning support."
+    rationale "Hardware basis for partitioned DAL-B computation."
+    verificationcriteria "Device review and partitioning verification."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement FMC_REQ_002
+    allocatedto ref block FMC_ProcessorBoard
+
+  def requirement FMC_HWREQ_002
+    name "Watchdog and Reset"
+    description "The board SHALL include an external windowed watchdog and a hardware reset/safe path."
+    rationale "Detects software hang and forces a safe state."
+    verificationcriteria "Bench test of watchdog and reset behavior."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement FMC_REQ_005
+    allocatedto ref block FMC_ProcessorBoard
+
+  def requirement FMC_HWREQ_003
+    name "Avionics I/O"
+    description "The board SHALL provide ARINC 429 / discrete / serial I/O for sensors, datalink, and actuators."
+    rationale "Interfaces to the rest of the FMS."
+    verificationcriteria "I/O conformance tests."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement FMC_REQ_001
+    allocatedto ref block FMC_ProcessorBoard
+
+  def requirement FMC_HWREQ_004
+    name "Environmental Hardening"
+    description "The board SHALL meet DO-160G environmental, lightning, and HIRF for its installation."
+    rationale "Airborne environmental robustness."
+    verificationcriteria "DO-160G test reports."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement FMC_REQ_005
+    allocatedto ref block FMC_ProcessorBoard

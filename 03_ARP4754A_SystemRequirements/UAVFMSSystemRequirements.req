@@ -1,0 +1,192 @@
+use functionset UAVFMSSystemFunctions
+use safetygoalset UAVFMSSafetyObjectives
+use requirementset OperatorRequirements
+use requirementset CertificationRequirements
+
+hdef requirementset UAVFMSSystemRequirements
+  name "UAV Flight Management System Requirements"
+  description """
+    System-level requirements for the UAV FMS, refining the operator and certification
+    requirements per ARP4754A. Each is implemented by system functions and, where
+    safety-relevant, meets a safety objective from the FHA.
+    """
+  owner "System Engineering Team"
+  safetylevel SIL-3
+  tags "UAS", "FMS", "system-requirements", "DAL-B"
+
+  def requirement SYS_REQ_001
+    name "Waypoint Navigation"
+    description "The FMS SHALL guide the aircraft along the flight plan, achieving waypoint capture within the specified cross-track accuracy."
+    rationale "Refines autonomous mission execution."
+    verificationcriteria "Flight/HIL test of waypoint capture and tracking accuracy."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_001
+    implements ref function GuidanceLaw
+
+  def requirement SYS_REQ_002
+    name "Navigation State Estimation"
+    description "The FMS SHALL estimate position, velocity, and attitude via GNSS/INS fusion with integrity monitoring."
+    rationale "Refines accurate-navigation requirement."
+    verificationcriteria "Estimation accuracy and integrity verified against a truth reference."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_002
+    implements ref function NavigationEstimation
+    meets ref safetygoal SO04_PreventCFIT
+
+  def requirement SYS_REQ_003
+    name "Navigation Integrity Monitoring"
+    description "The FMS SHALL monitor navigation integrity and enter a degraded/safe mode if position uncertainty exceeds the threshold."
+    rationale "Refines accurate-navigation; bounds error feeding guidance and containment."
+    verificationcriteria "Inject GNSS faults; verify integrity detection and degraded-mode entry."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_002
+    implements ref function NavigationEstimation
+    meets ref safetygoal SO04_PreventCFIT
+
+  def requirement SYS_REQ_004
+    name "Geofence Containment"
+    description "The FMS SHALL monitor position against the containment boundary and execute breach-prevention before the boundary is crossed."
+    rationale "Refines geofence-containment requirement."
+    verificationcriteria "Breach scenarios confirm containment is maintained."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_003
+    implements ref function GeofenceMonitoring
+    meets ref safetygoal SO02_MaintainContainment
+
+  def requirement SYS_REQ_005
+    name "Lost-Link Contingency"
+    description "On loss of the C2 link beyond the timeout, the FMS SHALL execute the configured contingency (RTL, loiter, or land)."
+    rationale "Refines lost-link safety requirement."
+    verificationcriteria "Link-loss injection confirms the contingency executes within the timeout."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_004
+    implements ref function ContingencyHandling
+    meets ref safetygoal SO05_SafeLostLinkBehavior
+
+  def requirement SYS_REQ_006
+    name "Independent Flight Termination"
+    description "The FMS SHALL provide flight termination independent of the guidance/navigation path, activatable by command or on uncontainable fault."
+    rationale "Refines flight-termination requirement."
+    verificationcriteria "Termination test confirms independent activation."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_005
+    implements ref function FlightTerminationControl
+    meets ref safetygoal SO02_MaintainContainment
+
+  def requirement SYS_REQ_007
+    name "Fly-Away Prevention"
+    description "The FMS SHALL detect and inhibit conditions that would cause an uncommanded departure from the intended flight path."
+    rationale "Refines no-fly-away requirement; top hazard."
+    verificationcriteria "Fault injection confirms fly-away prevention and safe response."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_006
+    implements ref function ModeManagement
+    meets ref safetygoal SO01_PreventFlyAway
+
+  def requirement SYS_REQ_008
+    name "Inadvertent Termination Prevention"
+    description "The FMS SHALL prevent inadvertent flight termination through command authentication and arming logic."
+    rationale "Refines flight-termination requirement; inadvertent termination is itself a hazard."
+    verificationcriteria "Fault/false-command injection confirms termination is not inadvertently activated."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_005
+    implements ref function FlightTerminationControl
+    meets ref safetygoal SO03_PreventInadvertentTermination
+
+  def requirement SYS_REQ_009
+    name "Autopilot Control Stability"
+    description "The FMS autopilot SHALL maintain stable attitude/path control within the flight envelope and command/rate limits."
+    rationale "Refines mission-execution and fly-away requirements."
+    verificationcriteria "Stability and envelope-limit tests on HIL and in flight."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_001
+    implements ref function AutopilotControl
+    meets ref safetygoal SO01_PreventFlyAway
+
+  def requirement SYS_REQ_010
+    name "C2 and Telemetry"
+    description "The FMS SHALL handle C2 uplink and telemetry downlink over the configured datalinks with link-health monitoring."
+    rationale "Refines the C2-link requirement."
+    verificationcriteria "Datalink conformance, integrity, and link-loss detection tests."
+    reqtype interface
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_007
+    implements ref function DatalinkManagement
+
+  def requirement SYS_REQ_011
+    name "Detect and Avoid"
+    description "Airspace-integrated variants SHALL provide detect-and-avoid behavior per DO-365."
+    rationale "Refines airspace-integration requirement."
+    verificationcriteria "DAA encounter scenarios per DO-365."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level system
+    refinedfrom ref requirement OP_REQ_008
+    refinedfrom ref requirement CERT_REQ_006
+    implements ref function ContingencyHandling
+    when ref config c_DetectAndAvoid
+
+  def requirement SYS_REQ_012
+    name "Health Monitoring and BIT"
+    description "The FMS SHALL perform built-in test and vehicle health monitoring and report to the operator."
+    rationale "Refines health-monitoring requirement."
+    verificationcriteria "BIT coverage and health-reporting demonstration."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement OP_REQ_009
+    implements ref function HealthMonitoring
+
+  def requirement SYS_REQ_013
+    name "Environmental Qualification"
+    description "The FMS SHALL meet DO-160G environmental requirements for its installation."
+    rationale "Refines certification environmental requirement."
+    verificationcriteria "DO-160G qualification with functional verification."
+    reqtype compliance
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement CERT_REQ_007
+
+  def requirement SYS_REQ_014
+    name "Power Integrity"
+    description "The FMS SHALL manage and monitor avionics power and tolerate defined power transients."
+    rationale "Refines design-assurance and operational requirements."
+    verificationcriteria "Power transient and brown-out tests."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level system
+    refinedfrom ref requirement OP_REQ_011
+    implements ref function PowerSystemManagement

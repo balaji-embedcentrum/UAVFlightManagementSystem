@@ -1,0 +1,23 @@
+use block CommandControlDatalink
+use interfaceset CommandControlDatalinkInterfaces
+use functionset DL_SoftwareFunctions
+
+hdef block DL_ProtocolStack
+  name """Datalink Protocol Stack"""
+  description """
+    The software element of the CommandControlDatalink item, developed to DO-178C DAL-B.
+    Implements the complete C2/telemetry protocol stack: authenticated and encrypted C2
+    uplink processing (HMAC-SHA256 + AES-256-CTR), telemetry downlink frame construction
+    with authentication, link quality monitoring (RSSI, FER, frame age), lost-link
+    declaration, and SPI-based radio control. Executes as a cyclic task at 50 Hz with
+    a protected crypto partition and a dedicated link-monitor task.
+  """
+  owner """Datalink Software Team"""
+  level module
+  safetylevel SIL-3
+  blocktype component
+  tags "software", "protocol-stack", "C2", "telemetry", "crypto", "DO-178C", "DAL-B"
+  decomposedfrom ref block CommandControlDatalink
+  implements ref function DL_AuthDecryptSW
+  implements ref function DL_TelemetrySW
+  implements ref function DL_LinkMonitorSW

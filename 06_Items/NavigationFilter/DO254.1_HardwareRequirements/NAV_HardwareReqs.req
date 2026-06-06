@@ -1,0 +1,51 @@
+use requirementset NavigationFilterRequirements
+use block NAV_ProcessorModule
+
+hdef requirementset NAV_HardwareReqs
+  name "Navigation Filter Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the navigation processor module, refining the NavigationFilter
+    item requirements per DO-254 at DAL-B. Allocated to the NAV_ProcessorModule block.
+    Covers the processor and memory subsystem, the IMU digital interface, and environmental
+    qualification.
+    """
+  owner "Navigation Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "NavigationFilter", "hardware-requirements", "DO-254", "DAL-B", "processor"
+
+  def requirement NAV_HWREQ_001
+    name "Navigation Processor and Memory"
+    description "The NAV_ProcessorModule SHALL use a DAL-B capable processor with sufficient floating-point throughput to sustain the 400 Hz EKF propagation loop at < 70 % CPU utilisation, with ECC-protected RAM for the EKF state and covariance matrix."
+    rationale "Hardware basis for real-time EKF execution and memory integrity; ECC bounds silent data corruption in the state vector."
+    verificationcriteria "CPU load measurement under worst-case EKF scenario; ECC injection test confirms error detection and correction."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement NAV_REQ_003
+    allocatedto ref block NAV_ProcessorModule
+
+  def requirement NAV_HWREQ_002
+    name "IMU Digital Interface"
+    description "The NAV_ProcessorModule SHALL provide a dedicated SPI or RS-422 interface to the IMU operating at >= 2 kHz raw sample rate, with hardware timestamping to < 50 µs resolution to support deterministic strapdown mechanisation."
+    rationale "Precise IMU timing is critical to strapdown accuracy; hardware timestamping removes software-jitter effects on integration intervals."
+    verificationcriteria "Bench test: timestamp jitter < 50 µs over 10,000 consecutive samples; no missed frames under full EKF load."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement NAV_REQ_001
+    allocatedto ref block NAV_ProcessorModule
+
+  def requirement NAV_HWREQ_003
+    name "Environmental Qualification"
+    description "The NAV_ProcessorModule SHALL meet DO-160G environmental, EMI/HIRF, and lightning-indirect categories appropriate to its installation zone, with operating temperature range -40 °C to +85 °C."
+    rationale "Airborne avionics environmental robustness; temperature range covers engine-bay and high-altitude operation."
+    verificationcriteria "DO-160G test reports accepted by the project DER; thermal cycling soak at limits."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement NAV_REQ_003
+    allocatedto ref block NAV_ProcessorModule

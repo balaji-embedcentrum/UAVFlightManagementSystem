@@ -1,0 +1,46 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset FlightManagementComputerInterfaces
+  name "Flight Management Computer Internal Interfaces"
+  description """
+    Interfaces internal to the FMC: signals between the flight software and the processor
+    board (task scheduling, watchdog, health) and the partition-health operations.
+    """
+  owner "FMC Team"
+  tags "FMC", "internal-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block FlightManagementComputer
+
+  def datatype PartitionHealthData
+    name "Partition Health Data"
+    description "Composite: partition timing, CPU load, watchdog state, BIT result"
+    level subsystem
+
+  def datatype TaskScheduleData
+    name "Task Schedule Data"
+    description "ARINC 653-style partition/window schedule data"
+    level subsystem
+
+  def operation PartitionBIT
+    name "Partition BIT"
+    description "Built-in test of partitions and the safety monitor"
+    owner "FMC Team"
+    level subsystem
+    requires ref datatype PartitionHealthData
+    safetylevel SIL-3
+
+  def operation WatchdogHandshake
+    name "Watchdog Handshake"
+    description "Windowed watchdog handshake between flight software and processor board"
+    owner "FMC Team"
+    level subsystem
+    requires ref datatype PartitionHealthData
+    safetylevel SIL-3
+
+  def signal PartitionHealth
+    name "Partition Health"
+    description "Partition health to vehicle health monitoring"
+    owner "FMC Team"
+    level subsystem
+    requires ref datatype PartitionHealthData
+    safetylevel SIL-3

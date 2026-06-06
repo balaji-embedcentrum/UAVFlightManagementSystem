@@ -1,0 +1,73 @@
+use failureset UAVFMSSystemFailures
+use functionset UAVFMSSystemFunctions
+use testset UAVFMSSystemTests
+use requirementset ContingencyManagementRequirements
+use block ContingencyManagement
+
+hdef failureset ContingencyManagementFailures
+  name "Contingency Management FMEA"
+  description """
+    FMEA for the contingency management item. Covers geofence monitor faults (failure to
+    detect or respond to a boundary breach) and false flight termination (inadvertent FTS
+    activation). Both failure modes propagate to system-level failure conditions captured
+    in the UAV FMS System FMEA per ARP4761.
+  """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-3
+  level subsystem
+  timingreference ms
+  occursin ref block ContingencyManagement
+  propagateto ref failureset UAVFMSSystemFailures
+  tags "FMEA", "contingency", "geofence", "FTS", "DAL-B"
+
+  def failuremode FM_CM_GeofenceFault
+    name "Geofence Monitor Fault"
+    description """
+      The geofence monitor fails to correctly evaluate the containment polygon or altitude
+      limit (software error, NVM corruption, or navigation data loss) and does not assert
+      GeofenceBreachPrediction in time to prevent the aircraft from exiting the containment
+      volume.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 2.0e-6
+    severity 9
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 200
+    faulttolerancetime 500
+    propagationdelay 100
+    recoverytime 0
+    effects ref failuremode FM_SYS_ContainmentLoss within 100
+    detectedby ref function GeofenceMonitoring within 200
+    mitigatedby ref function FlightTerminationControl within 400
+    testedby ref testcase TC_SYS_002
+    derivedfrom ref requirement CM_REQ_001
+    allocatedto ref block ContingencyManagement
+
+  def failuremode FM_CM_FalseTermination
+    name "False Flight Termination"
+    description """
+      The flight termination unit activates without a valid authenticated command: caused by
+      a software error asserting the termination trigger without a real breach, a hardware
+      glitch on the FTS serial bus, or NVM corruption of the authentication key. The
+      two-step arming and HMAC authentication are the primary mitigations.
+    """
+    owner "Reliability Engineering Team"
+    failurerate 1.0e-7
+    severity 9
+    occurrence 1
+    detectability 4
+    actionpriority high
+    safetylevel SIL-3
+    faultdetectiontime 20
+    faulttolerancetime 100
+    propagationdelay 10
+    recoverytime 0
+    effects ref failuremode FM_SYS_InadvertentTermination within 10
+    detectedby ref function FlightTerminationControl within 20
+    mitigatedby ref function FlightTerminationControl within 50
+    testedby ref testcase TC_SYS_004
+    derivedfrom ref requirement CM_REQ_004
+    allocatedto ref block ContingencyManagement

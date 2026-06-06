@@ -1,0 +1,289 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset UAVFMSSystemInterfaces
+  name "UAV Flight Management System Interfaces"
+  description """
+    System-level interfaces for the UAV FMS: signals, operations, datatypes, and parameters
+    flowing across the FMS boundary (ground control station C2/telemetry, sensors, actuators)
+    and between the FMS items.
+    """
+  owner "System Architecture Team"
+  tags "UAS", "FMS", "system-interfaces"
+  safetylevel SIL-3
+  allocatedto ref block UAVFlightManagementSystem
+
+  def datatype PositionValue
+    name "Position Value"
+    description "Geodetic position (lat/lon/alt)"
+    level system
+
+  def datatype VelocityValue
+    name "Velocity Value"
+    description "Velocity vector (NED)"
+    level system
+
+  def datatype AttitudeValue
+    name "Attitude Value"
+    description "Attitude (roll/pitch/yaw)"
+    level system
+
+  def datatype AngleValue
+    name "Angle Value"
+    description "Control or sensor angle"
+    level system
+
+  def datatype SpeedValue
+    name "Speed Value"
+    description "Airspeed/groundspeed"
+    level system
+
+  def datatype FaultCode
+    name "Fault Code"
+    description "Health/fault code"
+    level system
+
+  def datatype WaypointData
+    name "Waypoint Data"
+    description "Flight-plan waypoint/mission item"
+    level system
+
+  def datatype CommandData
+    name "Command Data"
+    description "C2 command or actuator command payload"
+    level system
+
+  def datatype LinkData
+    name "Link Data"
+    description "Datalink frame / telemetry payload"
+    level system
+
+  def datatype ModeData
+    name "Mode Data"
+    description "Flight mode / contingency state"
+    level system
+
+  def datatype BooleanFlag
+    name "Boolean Flag"
+    description "Binary status flag"
+    level system
+
+  def operation GuidanceOp
+    name "Guidance"
+    description "Compute lateral/vertical guidance to the flight plan"
+    owner "GNC Team"
+    level system
+    requires ref datatype PositionValue
+    safetylevel SIL-3
+
+  def operation NavigationOp
+    name "Navigation"
+    description "Sensor-fusion state estimation"
+    owner "Navigation Team"
+    level system
+    requires ref datatype PositionValue
+    safetylevel SIL-3
+
+  def operation DatalinkOp
+    name "Datalink"
+    description "C2 uplink / telemetry downlink handling"
+    owner "Datalink Team"
+    level system
+    requires ref datatype LinkData
+    safetylevel SIL-3
+
+  def operation ContingencyOp
+    name "Contingency"
+    description "Lost-link / geofence contingency execution"
+    owner "Safety Team"
+    level system
+    requires ref datatype ModeData
+    safetylevel SIL-3
+
+  def operation TerminationOp
+    name "Flight Termination"
+    description "Independent flight termination"
+    owner "Safety Team"
+    level system
+    requires ref datatype CommandData
+    safetylevel SIL-3
+
+  def operation ActuatorOutputOp
+    name "Actuator Output"
+    description "Drive servos and propulsion ESC"
+    owner "Actuation Team"
+    level system
+    requires ref datatype CommandData
+    safetylevel SIL-3
+
+  def signal NavState
+    name "Navigation State"
+    description "Estimated position, velocity, and attitude"
+    owner "Navigation Team"
+    level system
+    requires ref datatype PositionValue
+    safetylevel SIL-3
+
+  def signal GNSSData
+    name "GNSS Data"
+    description "GNSS position/velocity/time"
+    owner "Sensors Team"
+    level system
+    requires ref datatype PositionValue
+    safetylevel SIL-3
+
+  def signal IMUData
+    name "IMU Data"
+    description "Inertial accelerations and angular rates"
+    owner "Sensors Team"
+    level system
+    requires ref datatype AttitudeValue
+    safetylevel SIL-3
+
+  def signal AirData
+    name "Air Data"
+    description "Airspeed, altitude, and angle-of-attack"
+    owner "Sensors Team"
+    level system
+    requires ref datatype SpeedValue
+    safetylevel SIL-3
+
+  def signal MagData
+    name "Magnetometer Data"
+    description "Magnetic heading reference"
+    owner "Sensors Team"
+    level system
+    requires ref datatype AngleValue
+    safetylevel SIL-2
+
+  def signal FlightPlan
+    name "Flight Plan"
+    description "Active flight plan / waypoint sequence"
+    owner "FMS Team"
+    level system
+    requires ref datatype WaypointData
+    safetylevel SIL-3
+
+  def signal GuidanceCommand
+    name "Guidance Command"
+    description "Attitude/speed targets from guidance to autopilot"
+    owner "GNC Team"
+    level system
+    requires ref datatype AttitudeValue
+    safetylevel SIL-3
+
+  def signal ActuatorCommand
+    name "Actuator Command"
+    description "Servo and throttle commands from the autopilot"
+    owner "GNC Team"
+    level system
+    requires ref datatype CommandData
+    safetylevel SIL-3
+
+  def signal C2Command
+    name "C2 Command"
+    description "Command-and-control uplink command from the ground station"
+    owner "Datalink Team"
+    level system
+    requires ref datatype CommandData
+    safetylevel SIL-3
+
+  def signal TelemetryData
+    name "Telemetry Data"
+    description "Downlink telemetry to the ground station"
+    owner "Datalink Team"
+    level system
+    requires ref datatype LinkData
+    safetylevel SIL-2
+
+  def signal LinkStatus
+    name "Link Status"
+    description "C2 link health / lost-link indication"
+    owner "Datalink Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-3
+
+  def signal GeofenceStatus
+    name "Geofence Status"
+    description "Containment-boundary status and margin"
+    owner "Safety Team"
+    level system
+    requires ref datatype ModeData
+    safetylevel SIL-3
+
+  def signal FlightMode
+    name "Flight Mode"
+    description "Active flight mode / contingency state"
+    owner "FMS Team"
+    level system
+    requires ref datatype ModeData
+    safetylevel SIL-3
+
+  def signal VehicleHealth
+    name "Vehicle Health"
+    description "Aggregated vehicle health/BIT status"
+    owner "FMS Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-2
+
+  def signal TerminationCommand
+    name "Termination Command"
+    description "Flight termination activation command"
+    owner "Safety Team"
+    level system
+    requires ref datatype CommandData
+    safetylevel SIL-3
+
+  def signal PowerStatus
+    name "Power Status"
+    description "Avionics power-good / battery state"
+    owner "Power Team"
+    level system
+    requires ref datatype FaultCode
+    safetylevel SIL-2
+
+  def parameter MaxBankAngle
+    name "Maximum Bank Angle"
+    description "Autopilot bank-angle limit"
+    owner "GNC Team"
+    level system
+    requires ref datatype AngleValue
+    value "45"
+    unit "deg"
+
+  def parameter GeofenceRadius
+    name "Geofence Radius"
+    description "Default containment radius"
+    owner "Safety Team"
+    level system
+    requires ref datatype PositionValue
+    value "5000"
+    unit "m"
+
+  def parameter LostLinkTimeout
+    name "Lost-Link Timeout"
+    description "Time without C2 before lost-link contingency triggers"
+    owner "Safety Team"
+    level system
+    requires ref datatype FaultCode
+    value "5"
+    unit "s"
+
+  def parameter NavAccuracyThreshold
+    name "Navigation Accuracy Threshold"
+    description "Maximum allowed navigation position uncertainty before degraded mode"
+    owner "Navigation Team"
+    level system
+    requires ref datatype PositionValue
+    value "10"
+    unit "m"
+
+  def parameter ControlLoopRate
+    name "Control Loop Rate"
+    description "Autopilot inner-loop update rate"
+    owner "GNC Team"
+    level system
+    requires ref datatype SpeedValue
+    value "100"
+    unit "Hz"

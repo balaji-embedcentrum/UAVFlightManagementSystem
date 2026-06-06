@@ -1,0 +1,66 @@
+use requirementset SensorSuiteRequirements
+use block SEN_GNSSReceiver
+use block SEN_IMU
+use block SEN_AirDataSensor
+
+hdef requirementset SEN_HardwareReqs
+  name "Sensor Suite Hardware Requirements (DO-254)"
+  description """
+    Hardware requirements for the sensor suite sub-blocks (GNSS receiver, IMU, and
+    air-data sensor), refining the sensor suite item requirements per DO-254 at DAL-B.
+    Allocated to the respective sub-block hardware items.
+    """
+  owner "Sensors Hardware Team"
+  safetylevel SIL-3
+  level component
+  tags "sensors", "hardware-requirements", "DO-254", "DAL-B"
+
+  def requirement SEN_HWREQ_001
+    name "Multi-Constellation GNSS Receiver"
+    description "The GNSS receiver SHALL track at least GPS L1/L2 and one additional constellation (GLONASS, Galileo, or BeiDou), output PVT solutions at 5 Hz minimum, and provide RAIM integrity data with protection levels."
+    rationale "Hardware basis for dual-constellation GNSS availability and integrity monitoring per SEN_REQ_001."
+    verificationcriteria "Constellation tracking and RAIM output verified on bench with signal simulator."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SEN_REQ_001
+    allocatedto ref block SEN_GNSSReceiver
+
+  def requirement SEN_HWREQ_002
+    name "Tactical-Grade MEMS IMU"
+    description "The IMU SHALL provide 3-axis accelerometer and 3-axis gyroscope outputs at 100 Hz minimum with gyroscope bias stability not exceeding 5 deg/hr (Allan deviation) and accelerometer bias stability not exceeding 0.5 mg."
+    rationale "Hardware basis for bounded IMU error feeding the navigation EKF per SEN_REQ_002."
+    verificationcriteria "Allan-variance measurement on calibrated rate table at acceptance test."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SEN_REQ_002
+    allocatedto ref block SEN_IMU
+
+  def requirement SEN_HWREQ_003
+    name "Pitot/Static Air Data Sensor"
+    description "The air-data sensor SHALL measure differential (pitot) and absolute (static) pressure, compute indicated airspeed within 1 m/s accuracy over 10–80 m/s, and provide barometric altitude with resolution of at least 1 m."
+    rationale "Hardware basis for air-data computation meeting SEN_REQ_003."
+    verificationcriteria "Wind-tunnel and static pressure-reference calibration test."
+    reqtype hardware
+    status approved
+    safetylevel SIL-3
+    level component
+    refinedfrom ref requirement SEN_REQ_003
+    allocatedto ref block SEN_AirDataSensor
+
+  def requirement SEN_HWREQ_004
+    name "Sensor DO-160G Environmental Qualification"
+    description "Each sensor sub-block (GNSS receiver, IMU, air-data sensor) SHALL pass DO-160G environmental qualification covering operating temperature range −40 °C to +70 °C, vibration (random and sinusoidal per DO-160G Section 8), humidity, and HIRF/lightning categories appropriate to the UAV installation."
+    rationale "Airborne environmental robustness consistent with DO-254 DAL-B hardware assurance."
+    verificationcriteria "DO-160G qualification test reports for each sub-block."
+    reqtype hardware
+    status approved
+    safetylevel SIL-2
+    level component
+    refinedfrom ref requirement SEN_REQ_004
+    allocatedto ref block SEN_GNSSReceiver
+    allocatedto ref block SEN_IMU
+    allocatedto ref block SEN_AirDataSensor

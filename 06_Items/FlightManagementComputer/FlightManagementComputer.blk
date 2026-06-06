@@ -1,0 +1,76 @@
+use block UAVFlightManagementSystem
+use block FMC_FlightSoftware
+use block FMC_ProcessorBoard
+use interfaceset UAVFMSSystemInterfaces
+use interfaceset FlightManagementComputerInterfaces
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+
+hdef block FlightManagementComputer
+  name """Flight Management Computer (FMC)"""
+  description """
+    The flight management computer: the DAL-B avionics computer hosting flight-plan
+    management, guidance and autopilot control, flight-mode management, and health
+    monitoring. Decomposes into the flight software and the processor board.
+  """
+  designrationale """
+    A partitioned ARINC 653-style architecture isolates mission-critical guidance from the
+    safety-monitoring tasks; the processor board provides watchdog and a hardware reset path.
+    Safety functions (geofence/contingency/termination) live in a separate item for further
+    independence.
+  """
+  owner """FMC Team"""
+  level subsystem
+  safetylevel SIL-3
+  blocktype component
+  tags "FMC", "avionics-computer", "DAL-B", "partitioned"
+  needs ref signal C2Command
+  needs ref signal NavState
+  needs ref signal LinkStatus
+  provides ref signal FlightPlan
+  provides ref signal GuidanceCommand
+  provides ref signal ActuatorCommand
+  provides ref signal FlightMode
+  provides ref signal VehicleHealth
+  provides ref operation GuidanceOp
+  decomposedfrom ref block UAVFlightManagementSystem
+  decomposesto ref block FMC_FlightSoftware
+  decomposesto ref block FMC_ProcessorBoard
+  implements ref function FlightPlanManagement
+  implements ref function GuidanceLaw
+  implements ref function AutopilotControl
+  implements ref function ModeManagement
+  implements ref function HealthMonitoring
+  enables ref feature FlightManagement
+  derivedfrom ref requirement SYS_REQ_001
+  derivedfrom ref requirement SYS_REQ_009
+
+  def characteristic GuidanceLoopRate
+    name """Guidance Loop Rate"""
+    description """Outer-loop guidance update rate"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """50.0"""
+    upperlimit """100.0"""
+    lowerlimit """20.0"""
+    tolerance """5.0"""
+    controlmethod """Trace capture of the guidance task period"""
+    measuringequipment """Logic analyzer / debugger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-FMC-001"""
+
+  def characteristic PartitionIsolation
+    name """Partition Isolation"""
+    description """Time/space partition isolation between mission and monitor tasks"""
+    chartype critical
+    unit """beta-percent"""
+    nominalvalue """1.0"""
+    upperlimit """3.0"""
+    lowerlimit """0.0"""
+    tolerance """0.5"""
+    controlmethod """Partitioning analysis and fault injection"""
+    measuringequipment """Coverage/partitioning tools"""
+    samplingplan """Verification"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-FMC-002"""

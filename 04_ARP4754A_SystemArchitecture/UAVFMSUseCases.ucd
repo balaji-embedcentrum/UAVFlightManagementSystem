@@ -1,0 +1,53 @@
+use functionset UAVFMSSystemFunctions
+use usecaseset StakeholderNeeds
+
+hdef usecaseset UAVFMSUseCases
+  name "UAV FMS Operational Use Cases"
+  description """
+    Operational use cases for the UAV FMS, refining the stakeholder needs into actor-function
+    interactions and internal function inclusions. Reuses the StakeholderNeeds actors.
+    """
+  owner "System Architecture Team"
+  tags "use-cases", "operational", "ARP4754A"
+
+  def usecase FlyMission
+    name "Fly Mission"
+    description "Operator commands a mission; the FMS guides the aircraft along the plan"
+    from ref actor RemotePilot
+    to ref function GuidanceLaw
+    connection associated
+
+  def usecase GuideToPlanInternal
+    name "Guide to Flight Plan"
+    description "Flight management internally drives guidance"
+    from ref function FlightPlanManagement
+    to ref function GuidanceLaw
+    connection includes
+
+  def usecase ControlAttitudeInternal
+    name "Control Attitude"
+    description "Guidance internally invokes the autopilot inner loop"
+    from ref function GuidanceLaw
+    to ref function AutopilotControl
+    connection includes
+
+  def usecase EstimateStateInternal
+    name "Estimate State"
+    description "Guidance internally consumes the navigation estimate"
+    from ref function GuidanceLaw
+    to ref function NavigationEstimation
+    connection includes
+
+  def usecase MonitorContainmentInternal
+    name "Monitor Containment"
+    description "Mode management internally consults geofence monitoring"
+    from ref function ModeManagement
+    to ref function GeofenceMonitoring
+    connection includes
+
+  def usecase TerminateFlight
+    name "Terminate Flight"
+    description "Range safety officer commands flight termination"
+    from ref actor RangeSafetyOfficer
+    to ref function FlightTerminationControl
+    connection associated

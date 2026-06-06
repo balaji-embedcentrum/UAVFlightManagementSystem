@@ -1,0 +1,73 @@
+use functionset UAVFMSSystemFunctions
+use requirementset PowerManagementRequirements
+use failureset UAVFMSSystemFailures
+use block PowerManagement
+use testset UAVFMSSystemTests
+
+hdef failureset PowerManagementFailures
+  name "Power Management FMEA"
+  description """
+    FMEA for the PowerManagement item. Covers avionics power loss and regulator faults and
+    their propagation to the system-level unsafe lost-link failure condition. Developed per
+    ARP4761 and DO-160G Section 16 power-input stress limits.
+  """
+  owner "Reliability Engineering Team"
+  safetylevel SIL-2
+  level subsystem
+  timingreference ms
+  occursin ref block PowerManagement
+  propagateto ref failureset UAVFMSSystemFailures
+  tags "FMEA", "power", "28VDC", "DAL-B", "DO-254"
+
+  def failuremode FM_PWR_PowerLoss
+    name "Complete Avionics Power Loss"
+    description """
+      Loss of all regulated DC rail output to avionics consumers, caused by simultaneous
+      failure of both 28 VDC input feeds and/or exhaustion of the hold-up capacitor bank,
+      resulting in collapse of the 3.3 V, 5 V, and 12 V rails. Causes the FMC to lose
+      power before a safe contingency can be completed, leaving the aircraft in an unsafe
+      state (no contingency execution possible).
+    """
+    owner "Reliability Engineering"
+    failurerate 2.0e-6
+    severity 8
+    occurrence 2
+    detectability 3
+    actionpriority high
+    safetylevel SIL-2
+    faultdetectiontime 2
+    faulttolerancetime 30
+    propagationdelay 30
+    recoverytime 0
+    effects ref failuremode FM_SYS_LostLinkUnsafe within 500
+    detectedby ref function PowerSystemManagement within 2
+    mitigatedby ref function ContingencyHandling within 30
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement PWR_REQ_002
+    allocatedto ref block PowerManagement
+
+  def failuremode FM_PWR_RegulatorFault
+    name "Voltage Regulator Fault"
+    description """
+      Single regulated rail out-of-tolerance due to DC-DC converter failure, component
+      degradation, or overload condition. May cause corruption of avionics processor or
+      sensor data, degrading or disabling the FMC before the health monitor can log the
+      fault, and ultimately preventing safe contingency execution.
+    """
+    owner "Reliability Engineering"
+    failurerate 4.0e-6
+    severity 7
+    occurrence 2
+    detectability 3
+    actionpriority medium
+    safetylevel SIL-2
+    faultdetectiontime 5
+    faulttolerancetime 100
+    propagationdelay 50
+    recoverytime 0
+    effects ref failuremode FM_SYS_LostLinkUnsafe within 500
+    detectedby ref function PowerSystemManagement within 5
+    mitigatedby ref function ContingencyHandling within 100
+    testedby ref testcase TC_SYS_008
+    derivedfrom ref requirement PWR_REQ_003
+    allocatedto ref block PowerManagement

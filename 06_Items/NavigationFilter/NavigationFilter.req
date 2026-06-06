@@ -1,0 +1,80 @@
+use functionset UAVFMSSystemFunctions
+use requirementset UAVFMSSystemRequirements
+use block NavigationFilter
+
+hdef requirementset NavigationFilterRequirements
+  name "Navigation Filter Requirements"
+  description """
+    Item-level requirements for the navigation filter, refining the UAV FMS system navigation
+    requirements and allocated to the NavigationFilter item. Further refined by DO-178C
+    software and DO-254 hardware requirements.
+    """
+  owner "Navigation Team"
+  safetylevel SIL-3
+  level subsystem
+  tags "NavigationFilter", "item-requirements", "DAL-B", "EKF", "GNSS-INS"
+
+  def requirement NAV_REQ_001
+    name "GNSS/INS Sensor Fusion"
+    description "The NavigationFilter SHALL fuse GNSS position/velocity solutions and IMU strapdown data in a loosely-coupled EKF to produce position, velocity, and attitude estimates."
+    rationale "Refines the system navigation state estimation requirement; GNSS alone lacks continuity, IMU alone drifts."
+    verificationcriteria "HIL test with GNSS/IMU simulation: RMS position error < 2 m, velocity error < 0.1 m/s over 30-minute flight."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function NavigationEstimation
+    allocatedto ref block NavigationFilter
+
+  def requirement NAV_REQ_002
+    name "Navigation Integrity Monitoring"
+    description "The NavigationFilter SHALL monitor EKF consistency and GNSS RAIM residuals; if the horizontal figure of merit (HFOM) exceeds 10 m, the item SHALL assert a NavDegraded flag within 500 ms."
+    rationale "Refines the navigation integrity system requirement; bounds position error feeding guidance and geofence."
+    verificationcriteria "Fault injection of GNSS measurement bias > 50 m: NavDegraded asserted within 500 ms in all test cases."
+    reqtype safety
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_003
+    implements ref function NavigationEstimation
+    allocatedto ref block NavigationFilter
+
+  def requirement NAV_REQ_003
+    name "EKF Update Rate"
+    description "The NavigationFilter SHALL propagate the IMU strapdown mechanisation and EKF state at a minimum of 100 Hz and a nominal rate of 400 Hz."
+    rationale "High-rate propagation limits attitude error build-up between GNSS updates; 100 Hz minimum preserves guidance stability."
+    verificationcriteria "Timing trace confirms EKF propagation jitter < 5 % of nominal period under full load."
+    reqtype nonfunctional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function NavigationEstimation
+    allocatedto ref block NavigationFilter
+
+  def requirement NAV_REQ_004
+    name "GNSS-Denied Coasting"
+    description "The NavigationFilter SHALL maintain navigation output continuity for at least 30 seconds during GNSS outage using IMU-only dead-reckoning, with HFOM growth reported to consumers."
+    rationale "Urban and contested environments may produce multi-second GNSS outages; guidance must remain stable during the outage."
+    verificationcriteria "GNSS signal removed in HIL for 30 s; NavState continues to update and HFOM growth is published every cycle."
+    reqtype functional
+    status approved
+    safetylevel SIL-3
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function NavigationEstimation
+    allocatedto ref block NavigationFilter
+
+  def requirement NAV_REQ_005
+    name "Air-Data Aiding"
+    description "The NavigationFilter SHALL accept airspeed and barometric altitude from the air-data bus as EKF observations to constrain velocity and altitude covariance."
+    rationale "Air-data aiding improves vertical-channel stability and reduces dependence on GNSS altitude accuracy."
+    verificationcriteria "With barometric aiding enabled, altitude RMS error < 1.5 m in simulation with 0.5 hPa pressure noise."
+    reqtype functional
+    status approved
+    safetylevel SIL-2
+    level subsystem
+    refinedfrom ref requirement SYS_REQ_002
+    implements ref function NavigationEstimation
+    allocatedto ref block NavigationFilter

@@ -1,0 +1,97 @@
+use block SensorSuite
+use interfaceset SensorSuiteInterfaces
+
+hdef block SEN_IMU
+  name """IMU (Tactical-Grade MEMS)"""
+  description """
+    Tactical-grade MEMS inertial measurement unit sub-block of the sensor suite.
+    Provides 3-axis accelerometer and 3-axis gyroscope data at 100 Hz minimum via a
+    high-speed SPI bus, with integrated magnetometer output on a separate I2C bus.
+    Bias stability meets navigation-grade requirements for GNSS/INS integration.
+    Developed to DO-254 DAL-B.
+  """
+  owner """Sensors Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "IMU", "MEMS", "gyroscope", "accelerometer", "magnetometer", "DO-254"
+  needs ref signal IMURawBus
+  needs ref signal MagRawBus
+  provides ref signal IMUData
+  provides ref signal MagData
+  decomposedfrom ref block SensorSuite
+
+  def characteristic GyroBiasStability
+    name """Gyroscope In-Run Bias Stability"""
+    description """In-run gyroscope bias stability measured via Allan deviation at 1 s correlation time"""
+    chartype critical
+    unit """deg/hr"""
+    nominalvalue """1.0"""
+    upperlimit """5.0"""
+    lowerlimit """0.1"""
+    tolerance """0.2"""
+    controlmethod """Allan-variance analysis from 2-hour static bench run"""
+    measuringequipment """Precision rate table + high-resolution data logger"""
+    samplingplan """Acceptance test per unit"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-IMU-001"""
+
+  def characteristic AccelBiasStability
+    name """Accelerometer In-Run Bias Stability"""
+    description """In-run accelerometer bias stability (Allan deviation at 1 s)"""
+    chartype critical
+    unit """mg"""
+    nominalvalue """0.2"""
+    upperlimit """0.5"""
+    lowerlimit """0.05"""
+    tolerance """0.05"""
+    controlmethod """Allan-variance analysis from 2-hour static bench run"""
+    measuringequipment """Vibration-isolated bench + data logger"""
+    samplingplan """Acceptance test per unit"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-IMU-002"""
+
+  def characteristic IMUOutputRate
+    name """IMU Output Rate"""
+    description """Inertial measurement output rate on SPI bus"""
+    chartype critical
+    unit """Hz"""
+    nominalvalue """200.0"""
+    upperlimit """400.0"""
+    lowerlimit """100.0"""
+    tolerance """1.0"""
+    controlmethod """Timestamped SPI frame count verification"""
+    measuringequipment """Logic analyzer"""
+    samplingplan """Acceptance test"""
+    inspectionfrequency """Production acceptance"""
+    documentreference """UAVFMS-SEN-IMU-003"""
+
+  def characteristic GyroARW
+    name """Gyroscope Angle Random Walk"""
+    description """Gyroscope angle random walk (noise floor from Allan deviation)"""
+    chartype significant
+    unit """deg/sqrt(hr)"""
+    nominalvalue """0.15"""
+    upperlimit """0.5"""
+    lowerlimit """0.05"""
+    tolerance """0.02"""
+    controlmethod """Allan-variance noise floor measurement"""
+    measuringequipment """Precision rate table + data logger"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-SEN-IMU-004"""
+
+  def characteristic IMUMTBF
+    name """IMU MTBF"""
+    description """Predicted mean time between failures of the IMU assembly"""
+    chartype significant
+    unit """hours"""
+    nominalvalue """45000.0"""
+    upperlimit """90000.0"""
+    lowerlimit """20000.0"""
+    tolerance """5000.0"""
+    controlmethod """Reliability prediction per FIDES/MIL-HDBK-217"""
+    measuringequipment """Reliability model"""
+    samplingplan """Design assessment"""
+    inspectionfrequency """Design assurance"""
+    documentreference """UAVFMS-SEN-IMU-005"""

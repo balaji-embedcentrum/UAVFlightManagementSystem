@@ -1,0 +1,54 @@
+use block ContingencyManagement
+use interfaceset ContingencyManagementInterfaces
+
+hdef block CM_TerminationUnit
+  name """Flight Termination Unit (FTU)"""
+  description """
+    The independent flight termination unit of the contingency management item, developed
+    to DO-254 DAL-B. A physically separate hardware element with its own isolated power
+    path (backup capacitor providing at least 30 min autonomy), a dedicated point-to-point
+    RS-422 command interface electrically isolated from the main avionics bus, and ROM-resident
+    firmware that performs HMAC-SHA256 command authentication and two-step arming state
+    management. On receipt of a valid authenticated TerminationTrigger in ARM_STEP_2 state,
+    the FTU asserts a 28 VDC high-side termination output within 50 ms to cut propulsion and
+    activate the ballistic recovery device.
+  """
+  owner """Safety Hardware Team"""
+  level component
+  safetylevel SIL-3
+  blocktype component
+  tags "hardware", "FTS", "FTU", "DO-254", "DAL-B", "independent", "arming"
+  needs ref signal ArmCommand
+  needs ref signal TerminationTrigger
+  provides ref signal TerminationCommand
+  decomposedfrom ref block ContingencyManagement
+
+  def characteristic FTUBackupHoldupTime
+    name """FTU Backup Power Hold-Up Time"""
+    description """Duration the FTU remains operational on its onboard backup capacitor after primary avionics power is removed"""
+    chartype critical
+    unit """min"""
+    nominalvalue """30.0"""
+    upperlimit """60.0"""
+    lowerlimit """30.0"""
+    tolerance """2.0"""
+    controlmethod """Bench test: disconnect primary supply, measure functional duration under load"""
+    measuringequipment """Power supply + bench harness + oscilloscope"""
+    samplingplan """Qualification test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CM-HW-001"""
+
+  def characteristic FTUOutputAssertionTime
+    name """FTU Output Assertion Time"""
+    description """Time from receipt of a valid authenticated TerminationTrigger to assertion of the 28 VDC termination discrete output"""
+    chartype critical
+    unit """ms"""
+    nominalvalue """30.0"""
+    upperlimit """50.0"""
+    lowerlimit """5.0"""
+    tolerance """5.0"""
+    controlmethod """Bench timing test with oscilloscope trigger on RS-422 frame receipt and output assertion"""
+    measuringequipment """Oscilloscope + FTU bench harness"""
+    samplingplan """Type test"""
+    inspectionfrequency """Design validation"""
+    documentreference """UAVFMS-CM-HW-002"""

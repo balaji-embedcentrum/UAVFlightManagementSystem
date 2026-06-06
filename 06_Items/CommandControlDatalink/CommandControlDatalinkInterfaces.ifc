@@ -1,0 +1,98 @@
+use configset UAVFMSFeatures_Config
+
+hdef interfaceset CommandControlDatalinkInterfaces
+  name "Command and Control Datalink Internal Interfaces"
+  description """
+    Interfaces internal to the CommandControlDatalink item: datatype definitions for the
+    C2 uplink frame, the telemetry downlink frame, link quality metrics, crypto key
+    material, and the radio control/status bus between the DL_ProtocolStack and the
+    DL_RadioModule.
+    """
+  owner "Datalink Team"
+  tags "datalink", "internal-interfaces", "C2", "telemetry", "radio"
+  safetylevel SIL-3
+  allocatedto ref block CommandControlDatalink
+
+  def datatype C2UplinkFrame
+    name "C2 Uplink Frame"
+    description """
+      Binary frame structure for the C2 uplink: 4-byte sync word, 1-byte version,
+      2-byte sequence number, 1-byte command class, variable-length AES-256-encrypted
+      command payload (max 256 bytes), and a 32-byte HMAC-SHA256 message
+      authentication code. Total maximum frame length: 296 bytes.
+    """
+    level subsystem
+
+  def datatype TelemetryDownlinkFrame
+    name "Telemetry Downlink Frame"
+    description """
+      Binary frame structure for the telemetry downlink: 4-byte sync word, 1-byte
+      version, 2-byte sequence number, 1-byte frame type, vehicle health payload
+      (position, velocity, attitude, battery, mode, fault codes — max 512 bytes),
+      and a 16-byte HMAC-SHA256 truncated MAC for authenticity. Total maximum frame
+      length: 536 bytes.
+    """
+    level subsystem
+
+  def datatype LinkQualityMetrics
+    name "Link Quality Metrics"
+    description """
+      Link monitoring composite: RSSI (dBm, int16), frame-error rate (float32,
+      frames in error / frames received over last 1 s window), frame age (ms since
+      last valid authenticated frame, uint32), SNR (dB, float32), and a 1-byte
+      link-state enumeration (NOMINAL / DEGRADED / LOST).
+    """
+    level subsystem
+
+  def datatype CryptoKeyMaterial
+    name "Crypto Key Material"
+    description """
+      Key-loading data structure: 1-byte key slot index (0..3), 32-byte AES-256
+      session key, 32-byte HMAC-SHA256 key, 4-byte key version tag, and a 1-byte
+      tamper-detect flag. Zeroized on tamper-detect assertion. Stored in tamper-
+      resistant NVM accessible only through the hardware key-loading interface.
+    """
+    level subsystem
+
+  def datatype RadioControlWord
+    name "Radio Control Word"
+    description """
+      Control/status word exchanged on the SPI bus between the DL_ProtocolStack and
+      DL_RadioModule: 1-byte command (TX_ENABLE, TX_DISABLE, PA_ON, PA_OFF,
+      FREQ_HOP, ZEROIZE_KEY), 2-byte RF channel/frequency code, 1-byte TX power
+      level (0..63 in 0.5 dB steps), 1-byte RX gain code, and a 1-byte status
+      echo field from the radio (LOCK, TX_BUSY, RX_READY, HW_FAULT).
+    """
+    level subsystem
+
+  def signal DL_RFFrameOut
+    name "RF Frame Output"
+    description "Encoded, encrypted, and authenticated C2/telemetry frame stream from the protocol stack to the radio module for RF transmission"
+    owner "Datalink Team"
+    level subsystem
+    requires ref datatype TelemetryDownlinkFrame
+    safetylevel SIL-3
+
+  def signal DL_RFFrameIn
+    name "RF Frame Input"
+    description "Raw frame bytes received by the radio module and passed to the protocol stack for authentication and decryption"
+    owner "Datalink Team"
+    level subsystem
+    requires ref datatype C2UplinkFrame
+    safetylevel SIL-3
+
+  def signal DL_LinkMetrics
+    name "Link Metrics"
+    description "Real-time link quality metrics produced by the protocol stack from received frame statistics"
+    owner "Datalink Team"
+    level subsystem
+    requires ref datatype LinkQualityMetrics
+    safetylevel SIL-3
+
+  def signal DL_RadioCtrl
+    name "Radio Control"
+    description "SPI control/status bus between DL_ProtocolStack and DL_RadioModule for channel, power, and enable management"
+    owner "Datalink Team"
+    level subsystem
+    requires ref datatype RadioControlWord
+    safetylevel SIL-3

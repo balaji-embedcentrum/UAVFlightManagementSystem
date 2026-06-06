@@ -1,0 +1,78 @@
+use featureset UAVFMSFeatures
+use functionset UAVFMSSystemFunctions
+use block UAVFlightManagementSystem
+use block FlightManagementComputer
+use block NavigationFilter
+use block SensorSuite
+use block CommandControlDatalink
+use block ContingencyManagement
+use block ServoActuatorInterface
+use block PowerManagement
+
+hdef itemdefinition UAVFMSItem
+  name "UAV Flight Management System Item Definition"
+  description """
+    Item definition for the UAV flight management system within the unmanned aircraft.
+    The item is the FMS and its electronics: it navigates, guides, and controls the
+    aircraft, manages the C2 datalink, and provides containment, lost-link, and flight-
+    termination safety functions. The airframe, propulsion, and ground control station are
+    external interfaces.
+    """
+  owner "Safety Assessment Lead"
+  tags "ARP4761", "item-definition", "UAS", "DAL-B"
+  iso26262part "ARP4754A / ARP4761 Item Definition"
+  safetylevel SIL-3
+
+  def boundary FMSBoundary
+    name "FMS Item Boundary"
+    description "Avionics boundary of the flight management system"
+    includes ref block UAVFlightManagementSystem
+    includes ref block FlightManagementComputer
+    includes ref block NavigationFilter
+    includes ref block SensorSuite
+    includes ref block CommandControlDatalink
+    includes ref block ContingencyManagement
+    includes ref block ServoActuatorInterface
+    includes ref block PowerManagement
+
+    def boundary MissionBoundary
+      name "Mission/Navigation Boundary"
+      description "Mission execution, navigation, guidance, and datalink"
+      includes ref block FlightManagementComputer
+      includes ref block NavigationFilter
+      includes ref block SensorSuite
+      includes ref block CommandControlDatalink
+
+    def boundary SafetyBoundary
+      name "Safety/Contingency Boundary"
+      description "Containment, contingency, flight termination, and actuation/power"
+      includes ref block ContingencyManagement
+      includes ref block ServoActuatorInterface
+      includes ref block PowerManagement
+
+  def operatingmode AutomaticFlight
+    name "Automatic / Autonomous Flight"
+    description "Executing the flight plan under FMS control"
+    conditions "Airborne, valid navigation, C2 nominal or autonomous"
+    safetylevel SIL-3
+
+  def operatingmode Contingency
+    name "Contingency (RTL / Loiter / Land)"
+    description "Executing a lost-link or commanded contingency"
+    conditions "C2 lost beyond timeout or contingency commanded"
+    safetylevel SIL-3
+
+  def operatingmode Terminated
+    name "Flight Termination"
+    description "Flight termination active"
+    conditions "Uncontainable breach or range-safety termination"
+    safetylevel SIL-3
+
+  def operatingmode GroundOps
+    name "Ground Operations / BIT"
+    description "On-ground arming, BIT, and maintenance"
+    conditions "On ground"
+    safetylevel SIL-2
+
+  itemscope ref function GuidanceLaw
+  itemscope ref feature CoreFunctions
